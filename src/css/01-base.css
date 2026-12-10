@@ -1,0 +1,141 @@
+/* ==========================================================================
+   zhxsda · 朝花夕拾档案版 · beta0.1
+
+   结构约定：
+   1. 每个选择器只出现一次（同名选择器已在重建时合并为最终态）。
+   2. 规则顺序 = 层叠顺序，保持与历史版本一致，不做整体重排，
+      以免改变依赖顺序的结果。新增样式请写进对应组，不要追加同名选择器。
+   3. 分区按「当前规则属于哪个组件」切分；同组件被历史补丁打散时会标「·续」。
+   4. @media 块保持原位，不集中到文件末尾。
+   ========================================================================== */
+
+/* ===== 响应式与媒体查询（保持原位置） ===== */
+
+@media (prefers-color-scheme: dark) {
+    html:not([data-theme="light"]):not([data-theme="dark"]) {--paper: #1b1a18;--paper-glass: rgba(27, 26, 24, .92);--ink: #e8e3d7;--line: #3a3631;--line-soft: #322f2a;--green: #86b39c;--red: #d07d6e;--ink-photo: #efe8da;--sheet: rgba(27, 26, 24, .90);--code-bg: #262522;--code-ink: #ded8c9;--green-deep: #6f9c87;--btn-bg: rgba(134, 179, 156, .16);--btn-ink: #a8cbb9;--btn-line: #86b39c;--btn-hover: rgba(134, 179, 156, .28);--shadow: 0 16px 34px rgba(0, 0, 0, .52);--cover-blend: normal;--code-outline: #3a3631;}
+}
+
+/* ===== 基础与重置 ===== */
+
+* {box-sizing: border-box;}
+
+html {font-size: clamp(16.5px, calc(0.58vw + 9.4px), 20px);/* 书架是横向长画布（pan.js 负责拖动），溢出只能关在书架容器里，
+       不能让它把整页顶宽——body 的 clip 拦不住 html 层的横向滚动。 */
+    overflow-x: clip;}
+
+a {color: inherit;text-decoration: none;}
+
+a:hover {color: var(--red);}
+
+img {max-width: 100%;height: auto;}
+
+/* ===== 顶栏 ===== */
+
+.zhxs-top-inner {max-width: var(--page-max);margin: 0 auto;padding: 0 var(--page-pad);height: 64px;display: flex;align-items: center;gap: 28px;}
+
+.zhxs-nav {flex: 1 1 0;min-width: 0;display: flex;align-items: center;gap: 32px;white-space: nowrap;}
+
+.zhxs-nav-link {font-family: var(--serif);font-size: 0.9375rem;line-height: 1;letter-spacing: .14em;color: var(--ink);border-bottom: 1px solid transparent;padding-bottom: 4px;transition: color .15s, border-color .15s;}
+
+.zhxs-nav-link:hover {color: var(--red);border-bottom-color: var(--red);}
+
+.zhxs-nav-link.is-home {border-bottom-color: var(--ink);}
+
+.zhxs-clockzone {flex: 0 0 auto;display: flex;align-items: center;gap: 14px;}
+
+/* ===== 通用与杂项 ===== */
+
+.zhxs-dt {display: flex;flex-direction: column;gap: 1px;font-size: 0.6875rem;line-height: 1.5;color: var(--ink-3);white-space: nowrap;letter-spacing: .04em;}
+
+.zhxs-dt-day {letter-spacing: .02em;}
+
+.zhxs-dt-lunar {color: var(--green);letter-spacing: .04em;}
+
+.zhxs-tools {flex: 1 1 0;min-width: 0;display: flex;align-items: center;justify-content: flex-end;gap: 18px;}
+
+/* ===== 顶栏 ===== */
+
+.zhxs-place {display: flex;align-items: baseline;font-size: 0.7188rem;line-height: 1.5;color: var(--ink-3);white-space: nowrap;}
+
+.zhxs-place-weather {display: inline-flex;align-items: baseline;gap: 6px;justify-content: flex-end;font-family: var(--serif);}
+
+/* ===== 通用与杂项 ===== */
+
+.zhxs-weather-city {color: var(--ink-2);font-size: 0.7812rem;}
+
+/* ===== 顶栏 ===== */
+
+.zhxs-place-ip {color: var(--ink-3);font-size: 0.7188rem;font-variant-numeric: tabular-nums;}
+
+/* ===== 通用与杂项 ===== */
+
+.zhxs-weather-text {color: var(--ink-3);font-size: 0.7188rem;}
+
+.zhxs-weather-temp {font-family: "Times New Roman", serif;font-size: 0.8125rem;color: var(--red);font-variant-numeric: tabular-nums;}
+
+/* ===== 顶栏 ===== */
+
+.zhxs-search {display: flex;align-items: baseline;gap: 8px;border-bottom: 1px solid var(--line);padding-bottom: 4px;width: 190px;}
+
+.zhxs-search-label {flex: none;font-size: 0.6875rem;color: var(--ink-3);letter-spacing: .16em;cursor: text;}
+
+.zhxs-search input {width: 100%;min-width: 0;border: 0;padding: 0;background: transparent;font-family: inherit;font-size: 0.75rem;color: var(--ink);outline: none;}
+
+.zhxs-search input::placeholder {color: var(--ink-3);opacity: 1;}
+
+.zhxs-search:focus-within {border-bottom-color: var(--green);}
+
+.zhxs-account {display: flex;align-items: center;gap: 7px;padding-left: 18px;border-left: 1px solid var(--line-soft);font-size: 0.75rem;color: var(--ink-3);white-space: nowrap;letter-spacing: .02em;}
+
+.zhxs-account-name, .zhxs-account-guest {color: var(--ink-2);}
+
+.zhxs-account-dot {color: var(--ink-3);}
+
+.zhxs-account-link {color: var(--ink-3);}
+
+.zhxs-account-link:hover {color: var(--green);}
+
+/* ===== 主内容 ===== */
+
+.zhxs-main {min-width: 0;}
+
+
+
+.zhxs-gate.is-lead {padding-top: 18px;}
+
+.zhxs-gate.is-lead .zhxs-gate-name {font-size: 1.875rem;letter-spacing: .08em;}
+
+.zhxs-gate.is-lead .zhxs-gate-total b {font-size: 1.125rem;}.zhxs-gate {--fg: var(--ink);--fg-dim: var(--ink-3);--fg-line: var(--line-soft);position: relative;padding: 16px 0 0;border-top: 1px solid var(--line);background: none;color: var(--ink);}
+
+.zhxs-gate.has-cover {overflow: visible;}
+
+.zhxs-gate.has-cover::before {content: "";position: absolute;inset: 0;z-index: 0;pointer-events: none;background-repeat: no-repeat;background-size: cover;background-position: center;opacity: .55;filter: sepia(.1) saturate(.95) contrast(.95);}
+
+.zhxs-gate.has-cover::after {content: "";position: absolute;inset: 0;z-index: 0;pointer-events: none;background: linear-gradient(
+        to right,
+        var(--veil-95) 0%,
+        var(--veil-90) 38%,
+        var(--veil-55) 68%,
+        var(--veil-12) 100%
+    );}
+
+.zhxs-gate.has-cover .zhxs-gate-name, .zhxs-gate.has-cover .zhxs-gate-total, .zhxs-gate.has-cover .zhxs-row-count {color: var(--ink-photo);}
+
+.zhxs-gate.has-cover .zhxs-gate-total, .zhxs-gate.has-cover .zhxs-row-count {background: var(--sheet);padding: 1px 7px;border-radius: 2px;}
+
+/* ===== 响应式与媒体查询（保持原位置） ===== */
+
+@media (min-width: 1021px) {
+    
+    .zhxs-gate {aspect-ratio: 4 / 3;}
+}
+
+.zhxs-gate > .zhxs-gate-drop, .zhxs-gate.has-cover > .zhxs-gate-drop {display: none;position: absolute;top: calc(100% - 6px);left: 0;right: 0;z-index: 40;max-height: 300px;overflow: auto;padding: 4px 14px 8px;background: var(--paper-2);border: 1px solid var(--line);box-shadow: var(--shadow);}
+
+.zhxs-gate.is-expanded > .zhxs-gate-drop, .zhxs-gate.has-cover.is-expanded > .zhxs-gate-drop {display: block;}
+
+.zhxs-gate.is-expanded {z-index: 41;}
+
+.zhxs-gate.has-cover > * {position: relative;z-index: 1;}
+
+.zhxs-row.is-empty .zhxs-row-name {font-size: 0.8125rem;color: var(--ink-3);letter-spacing: .06em;}

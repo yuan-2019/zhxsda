@@ -1,0 +1,269 @@
+/* ===== 基础与重置 ===== */
+
+body {margin: 0;background: var(--paper);color: var(--ink);font-family: var(--sans);font-size: 1rem;line-height: 1.75;-webkit-font-smoothing: antialiased;background-color: var(--fill-078);background-image: radial-gradient(112% 48% at 50% -16%, rgba(255, 253, 246, .66), rgba(255, 253, 246, 0) 62%),
+        radial-gradient(46% 34% at 14% 10%, rgba(255, 252, 240, .34), rgba(255, 252, 240, 0) 72%),
+        radial-gradient(38% 26% at 78% 34%, rgba(255, 251, 236, .22), rgba(255, 251, 236, 0) 76%),
+        radial-gradient(34% 30% at 66% 72%, rgba(92, 76, 52, .09), rgba(92, 76, 52, 0) 76%),
+        linear-gradient(90deg, rgba(70, 56, 36, .22) 0, rgba(70, 56, 36, 0) 9%, rgba(70, 56, 36, 0) 91%, rgba(70, 56, 36, .22) 100%),
+        radial-gradient(128% 44% at 50% 106%, rgba(60, 46, 28, .32), rgba(60, 46, 28, 0) 64%),
+        linear-gradient(180deg, #e4dfd2, #d9d3c4 44%, #c8bdab 100%);}
+
+/* ===== 左侧栏 ===== */
+
+.zhxsp-desk-top {height: 15px;margin: 13px -9px 0;border: 1px solid #241708;background: repeating-linear-gradient(90deg, rgba(255, 240, 210, .09) 0 1px, transparent 1px 82px),
+                linear-gradient(180deg, #8f6640, #5c3f26 58%, #3a2614);box-shadow: inset 0 1px 0 rgba(255, 240, 210, .38),
+        0 9px 14px -10px rgba(0, 0, 0, .7);margin-top: -1px;position: relative;z-index: 1;}
+
+.zhxsp-desk .zhxs-side-stats {position: relative;z-index: 2;width: calc(100% - 30px);margin: 0 auto;padding: 18px 16px 13px;border: 1px solid rgba(60, 44, 26, .34);background: linear-gradient(180deg, #fdfaf1, #f2e7d1 86%, #e5d7bc);box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9),
+        0 10px 14px -12px rgba(20, 14, 8, .65);}
+
+.zhxsp-desk .zhxs-side-stats::before {content: "";position: absolute;left: 0;right: 0;top: -9px;height: 16px;background-image: radial-gradient(circle at 27% 50%,
+            transparent 0 3.1px, #8a6a33 3.1px 4.6px, #57401f 4.6px 5.3px, transparent 5.4px),
+        radial-gradient(circle at 73% 50%,
+            transparent 0 3.1px, #8a6a33 3.1px 4.6px, #57401f 4.6px 5.3px, transparent 5.4px);background-size: 100% 16px;}
+
+/* ===== 书架 ===== */
+
+.zhxs-bank-base, .zhxs-floor {max-width: 990px;}
+
+.zhxs-book-nav {position: absolute;left: 22px;right: 92px;bottom: 24px;display: flex;flex-direction: column;gap: 9px;font-family: var(--serif);font-size: .6875rem;letter-spacing: .06em;}
+
+.zhxs-book-step {display: flex;align-items: baseline;justify-content: space-between;gap: 12px;padding-top: 7px;border-top: 1px solid rgba(27, 26, 24, .13);color: var(--fill-046);text-decoration: none;transition: color .16s;}
+
+.zhxs-book-step i {font-style: normal;flex: none;color: var(--fill-062);}
+
+.zhxs-book-step b {min-width: 0;overflow: hidden;white-space: nowrap;text-overflow: ellipsis;font-weight: 400;text-align: right;color: var(--fill-031);}
+
+.zhxs-book-step:hover {color: var(--red);}
+
+.zhxs-book-step:hover b {color: var(--red);}
+
+.zhxs-book-step.is-off {opacity: .34;pointer-events: none;}
+
+/* ===== 左侧栏 ===== */
+
+.zhxsp-side.is-shelf {position: relative;min-height: calc(166px + min(979px, 100vw - 495px) * 1.28);}
+
+.zhxsp-side.is-shelf .zhxsp-desk {position: absolute;left: 7px;right: 7px;bottom: 0;margin-top: 0;}
+
+/* ===== 书架 ===== */
+
+.zhxs-bank {position: relative;margin: 0 0 46px 7px;background-color: var(--fill-040);background-image: repeating-linear-gradient(90deg, rgba(255, 236, 205, .085) 0 1px, transparent 1px 11px),
+        repeating-linear-gradient(90deg, rgba(0, 0, 0, .1) 0 1px, transparent 1px 26px),
+        linear-gradient(180deg, #815834 0%, #6b4626 44%, #573922 76%, #472d17 100%);display: flex;flex-direction: column;padding: 30px 16px 24px;box-shadow: inset 16px 0 0 #7d5735,
+        inset -16px 0 0 #71502f,
+        inset 17px 0 0 rgba(255, 244, 220, .3),
+        inset -17px 0 0 rgba(255, 244, 220, .18),
+        inset 74px 0 62px -42px rgba(8, 5, 2, .5),
+        inset -64px 0 54px -38px rgba(8, 5, 2, .46),
+        inset 0 -16px 0 #3a2615,
+        0 26px 40px -28px rgba(10, 6, 2, .55);width: 100%;max-width: 979px;height: auto;aspect-ratio: 979 / 1253;margin-left: 0;margin-right: auto;margin-bottom: 0;isolation: isolate;}
+
+/* ===== 走廊 ===== */
+
+.zhxs-corridor {position: absolute;top: -91px;left: 1043px;width: 2400px;max-width: 2400px;height: 1520px;pointer-events: none;z-index: 0;}
+
+.zhxs-corridor svg {display: block;width: 100%;height: 100%;}
+
+/* 走廊右墙按透视斜率延伸到 x=2400，屏幕位置远超页面容器，
+   必须裁在视口层而不是 .zhxs-shell（shell 宽 = --page-max = 1800，
+   在那里裁会在宽屏下露出一条竖缝）。 */
+body:has(.zhxs-main.zhxs-home) {overflow-x: clip;}
+
+/* ===== 房间左墙（左侧栏之外的留白里，和右侧走廊对称的收口） =====
+   三条线：墙角竖线 + 墙根短横（踢脚）+ 地面线往左下出画。
+   竖线脚与短横都落在书架底线（= 走廊画布底边），和右侧墙根同高。
+   left 为常量 -384px：页面宽于 1800 时 shell 居中，内容左沿恒为 (100vw-1800)/2，
+   该值换算后恒等于「内容左沿再左 70px」，与右侧走廊一样只在宽屏出现。 */
+.zhxs-room-left {position: absolute;top: -110px;bottom: 85px;left: calc(700px - 52.5vw);width: 1px;background: var(--fill-028);pointer-events: none;z-index: -1;}
+
+/* 墙根短横：只有一小截，横竖交叉点在竖线脚上 */
+.zhxs-room-left::before {content: "";position: absolute;left: 0;bottom: 0;width: calc(52.5vw + 306px);height: 1px;background: var(--fill-029);}
+
+/* 地面线：从墙角往左下出画，越远越淡 */
+.zhxs-room-left::after {content: "";position: absolute;left: 0;top: 100%;width: 1px;height: 176px;background: linear-gradient(180deg, rgba(59, 43, 23, .62), rgba(59, 43, 23, .08));transform-origin: top left;transform: rotate(19deg);}
+
+@media (max-width: 1799px) {
+    .zhxs-room-left {display: none;}
+}
+
+/* ===== 响应式与媒体查询（保持原位置） ===== */
+
+@media (max-width: 1279px) {
+    .zhxs-corridor {display: none;}
+}
+
+/* ===== 基础与重置 ===== */
+
+html.zhxs-pan-ready {cursor: grab;}
+
+html.zhxs-panning, html.zhxs-panning body {cursor: grabbing;user-select: none;}
+
+html.zhxs-panning a {cursor: grabbing;}
+
+/* ===== 主内容 ===== */
+
+.zhxs-shell .zhxs-main.zhxs-home {padding-left: 5px;position: relative;}
+
+/* ===== 书架 ===== */
+
+.zhxs-book-hd .zhxs-book-wc {font-style: normal;font-size: .6875rem;letter-spacing: .04em;color: var(--fill-062);white-space: nowrap;}
+
+/* ===== 响应式与媒体查询（保持原位置） ===== */
+
+@media (max-width: 1499px) {
+    .zhxsp-side.is-shelf {min-height: calc(160px + min(979px, 100vw - 495px) * 1.28);}
+}
+
+/* ===== 动画 ===== */
+@keyframes zhxs-tray-in {
+    from { opacity: 0; transform: translateY(-7px); }
+}
+
+/* ===== 竖屏（≤640px）专项 =====
+   手机竖着拿时：侧栏先给一条紧凑身份带，分类用可横滑胶囊，
+   书柜收边距允许左右滑，正文按单栏阅读节奏排。 */
+
+@media (max-width: 640px) {
+    html {-webkit-text-size-adjust: 100%;text-size-adjust: 100%;}
+    body {overflow-x: hidden;}
+
+    .zhxs-shell {padding: 14px var(--page-pad) 48px;row-gap: 16px;}
+
+    /* 侧栏：相框收成一条，CD 机与竖排引语在竖屏里让位给内容 */
+    .zhxs-side {gap: 12px;padding-bottom: 14px;}
+    .zhxsp-glass {padding: 12px 14px;}
+    .zhxsp-badge {display: none;}
+    .zhxsp-sign {font-size: 15px;}
+    .zhxsp-intro {font-size: 12px;line-height: 1.65;margin-top: 6px;}
+    .zhxsp-quote {display: none;}
+    .zhxsp-deck {display: none;}
+    .zhxsp-crossbar {display: none;}
+
+    /* 分类胶囊：触控目标加高，横向滑动不再被裁 */
+    .zhxs-side-chips {padding: 2px 0 6px;gap: 8px;}
+    .zhxs-chip {padding: 9px 14px;font-size: 13px;white-space: nowrap;border-radius: 999px;}
+
+    /* 书柜：收边距，宽度不再撑破视口 */
+    .zhxs-bank {margin: 0 0 28px;padding: 16px 8px 12px;max-width: 100%;}
+    .zhxs-bank-base, .zhxs-floor {max-width: 100%;}
+
+    /* 正文：单栏、字号上调、图片不溢出 */
+    .zhxs-main {padding: 0;}
+    .zhxs-content {font-size: 16px;line-height: 1.95;}
+    .zhxs-content img {max-width: 100%;height: auto;}
+    .zhxs-toc {position: static;margin: 16px 0 0;max-width: none;}
+
+    /* 目录页：分页条与跳转框允许换行 */
+    .zhxs-pagebar {flex-wrap: wrap;gap: 6px 8px;}
+    .zhxs-pagebar-num {min-width: 34px;text-align: center;}
+    .zhxs-jump {width: 100%;justify-content: flex-start;}
+    .zhxs-jump input {width: 58px;}
+
+    /* 统计：横排两列，不占一整屏 */
+    .zhxs-stats-list {gap: 2px 14px;font-size: 12px;}
+}
+
+/* 修：.zhxs-zoom 才是真正的两列网格，首页还把它放大到 100%/.95，
+   窄屏下这两条都会把页面顶宽——这里统一落回单列、取消放大。 */
+@media (max-width: 1020px) {
+    .zhxs-zoom,
+    .zhxs-shell:has(.zhxs-main.zhxs-home) .zhxs-zoom {display: grid;grid-template-columns: minmax(0, 1fr);width: 100%;min-width: 0;overflow-x: clip;}
+
+    .zhxs-zoom > .zhxs-main {min-width: 0;width: 100%;max-width: 100%;}
+}
+
+/* 竖屏重排：年份册一行 10 本，分类一行 2 组 */
+@media (max-width: 640px) {
+
+    .zhxs-shelf-row > .zhxs-spine {flex: 0 0 10%;width: 10%;max-width: 10%;height: 86px;}
+
+    .zhxs-row6,
+.zhxs-arch-sec {display: flex;flex-wrap: wrap;gap: 14px 10px;}
+
+    .zhxs-gate {flex: 0 0 calc(50% - 5px);max-width: calc(50% - 5px);}
+}
+
+
+
+
+/* 空位书脊：书柜设置为空时，前两行仍立着书，只有木质轮廓、没有字 */
+.zhxs-half .zhxs-spine.is-empty {background: linear-gradient(90deg, #6b5132 0%, #7e6340 46%, #8a6e49 54%, #5e4527 100%);box-shadow: inset 1px 0 0 rgba(255, 246, 226, .22),
+        inset -1px 0 0 rgba(20, 12, 5, .45),
+        inset 0 -18px 14px -12px rgba(8, 5, 2, .5);color: transparent;cursor: default;}
+.zhxs-half .zhxs-spine.is-empty .zhxs-sp-yr {display: none;}
+
+/* 落地线：首页左栏与书柜同高，统计牌落在与柜底座同一条水平线上 */
+.zhxs-zoom:has(.zhxs-main.zhxs-home) {align-items: stretch;}
+.zhxs-side.is-shelf {min-height: 0;display: flex;flex-direction: column;}
+.zhxs-side.is-shelf .zhxsp-desk {position: static;margin-top: auto;}
+
+/* ===== 构图收口 · 一版 =====
+   目标：柜子落地、底部不再空出半屏、年份册与分类区之间给一道结构腰线、
+   柜底座做成一排抽屉。全部只加视觉，不改行数与书脊宽度。 */
+
+/* 1. 首页底部收口：柜底到页脚之间不再留半屏空白 */
+.zhxs-shell:has(.zhxs-main.zhxs-home) {padding-bottom: clamp(48px, 5vw, 96px);}
+
+/* 2. 地板投影：中间深、两侧淡，柜子压在地板上而不是贴在墙上 */
+.zhxs-floor {height: 34px;margin: 0 -26px;border-top: 1px solid rgba(255, 247, 228, .26);background: radial-gradient(58% 130% at 50% 0%,
+            rgba(28, 19, 10, .44) 0%,
+            rgba(28, 19, 10, .17) 46%,
+            rgba(28, 19, 10, .04) 74%,
+            rgba(28, 19, 10, 0) 100%);box-shadow: none;}
+
+/* 3. 腰线：年份册与分类区之间的结构横带，三枚铜钉 */
+.zhxs-plank.is-waist {height: 22px;margin: 0 -12px;background-image:
+        radial-gradient(circle 2px at 18% 50%, rgba(255, 238, 196, .62) 0 100%, rgba(0, 0, 0, 0) 100%),
+        radial-gradient(circle 2px at 50% 50%, rgba(255, 238, 196, .62) 0 100%, rgba(0, 0, 0, 0) 100%),
+        radial-gradient(circle 2px at 82% 50%, rgba(255, 238, 196, .62) 0 100%, rgba(0, 0, 0, 0) 100%),
+        linear-gradient(180deg, #a87c4e 0%, #7a5330 34%, #4e341e 78%, #33200f 100%);box-shadow: inset 0 1px 0 rgba(255, 244, 214, .55),
+        inset 0 -2px 0 rgba(16, 10, 4, .55),
+        0 10px 16px -10px rgba(12, 8, 3, .7);}
+
+/* 4. 柜底座：四格抽屉面板，柜子从此有个下盘 */
+.zhxs-bank-base {height: 54px;background-image:
+        linear-gradient(90deg,
+            rgba(0, 0, 0, 0) 0 24.6%,
+            rgba(6, 4, 2, .62) 24.6% 25%,
+            rgba(255, 236, 200, .10) 25% 25.5%,
+            rgba(0, 0, 0, 0) 25.5% 49.6%,
+            rgba(6, 4, 2, .62) 49.6% 50%,
+            rgba(255, 236, 200, .10) 50% 50.5%,
+            rgba(0, 0, 0, 0) 50.5% 74.6%,
+            rgba(6, 4, 2, .62) 74.6% 75%,
+            rgba(255, 236, 200, .10) 75% 75.5%,
+            rgba(0, 0, 0, 0) 75.5% 100%),
+        linear-gradient(180deg, #6f4d2c 0%, #4a3220 40%, #2a1b0d 100%);box-shadow: inset 0 1px 0 rgba(255, 240, 210, .24),
+        inset 0 -4px 0 rgba(0, 0, 0, .42),
+        0 18px 26px -20px rgba(14, 9, 4, .72);}
+
+/* 地板投影宽度跟随柜体，不再用负外边距去撑（会探出柜沿） */
+.zhxs-floor {margin-left: -12px;margin-right: -12px;max-width: none;}
+
+/* 5. 落地线：统计牌改成贴着柜底座底边（-28px 正好抵掉地板投影那一条的高度），
+   左栏高度由栅格 stretch 决定，不再靠脚本量 */
+.zhxs-side.is-shelf {position: relative;}
+/* 统计桌必须留在文档流里。原来这里是 position:absolute; bottom:28px，
+   桌子不占任何高度：条目少、栅格行高只由年代列表决定时，桌子会整块上浮，
+   压住列表最后 4~5 行（"10 硬件"往下全被统计纸盖住）。
+   现在改成 static + margin-top:auto——左栏被拉高时桌子仍被推到底部，
+   内容比栅格行高时它老老实实排在列表后面。 */
+.zhxs-side.is-shelf .zhxsp-desk {position: static;left: auto;right: auto;bottom: auto;margin: auto 14px 28px 0;}
+
+/* 6. 左栏在首页跟着栅格行一起长高（原规则是 align-self:start，所以永远只有内容高） */
+.zhxs-side.is-shelf {align-self: stretch;}
+
+/* 7. 竖屏回退：这一版给桌面加的下盘与腰线在窄屏会吃掉书脊高度，
+   窄屏收回原尺寸，统计牌回到文档流 */
+@media (max-width: 640px) {
+    .zhxs-side.is-shelf {align-self: start;}
+    /* 竖屏的统计牌不再摆桌子：直接一张纸卡，读起来更顺 */
+    .zhxs-side.is-shelf .zhxsp-desk {position: static;left: auto;right: auto;bottom: auto;margin: 8px 0 0;display: block;}
+    .zhxsp-desk-top,
+    .zhxsp-desk-legs {display: none;}
+    .zhxs-side-stats {position: static;margin: 0;padding: 10px 12px;background: var(--paper);border: 1px solid var(--line);border-radius: 4px;}
+    .zhxs-bank-base {height: 34px;}
+    .zhxs-floor {height: 18px;margin: 0 -8px;}
+    .zhxs-plank.is-waist {height: 14px;margin: 0 -8px;}
+}

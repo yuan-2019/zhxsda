@@ -1,0 +1,160 @@
+/* ===== 通用与杂项 ===== */
+
+.zhxs-shell {max-width: var(--page-max);margin: 0 auto;padding: 26px var(--page-pad) 90px;display: grid;grid-template-columns: 268px minmax(0, 1fr);align-items: start;position: relative;background-color: var(--album-desk);background-image: repeating-linear-gradient(0deg,
+            var(--album-stripe) 0 2px,
+            rgba(0, 0, 0, 0) 2px 6px),
+        repeating-linear-gradient(0deg,
+            var(--album-stripe) 0 2px,
+            rgba(0, 0, 0, 0) 2px 6px),
+        repeating-linear-gradient(90deg,
+            var(--album-stripe) 0 2px,
+            rgba(0, 0, 0, 0) 2px 6px),
+        repeating-linear-gradient(90deg,
+            var(--album-stripe) 0 2px,
+            rgba(0, 0, 0, 0) 2px 6px),
+
+        linear-gradient(to bottom, rgba(231, 221, 198, .55) 0, rgba(231, 221, 198, 0) 26px),
+        linear-gradient(to top, rgba(231, 221, 198, .55) 0, rgba(231, 221, 198, 0) 26px),
+        linear-gradient(to right, rgba(231, 221, 198, .55) 0, rgba(231, 221, 198, 0) 26px),
+        linear-gradient(to left, rgba(231, 221, 198, .55) 0, rgba(231, 221, 198, 0) 26px);background-size: 100% 24px, 100% 24px, 24px 100%, 24px 100%,
+        100% 26px, 100% 26px, 26px 100%, 26px 100%;background-position: 0 0, 0 100%, 100% 0, 0 0,
+        0 0, 0 100%, 100% 0, 0 0;background-repeat: no-repeat;border-radius: 6px;box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .55),
+        inset 0 1px 0 rgba(255, 255, 255, .45),
+        0 0 0 1px var(--album-edge),
+        0 1px 2px rgba(56, 46, 30, .16),
+        0 0 0 15px var(--album-shell),
+        0 0 0 16px var(--album-edge),
+        0 0 0 17px var(--album-shell-dark),
+        0 26px 54px rgba(50, 42, 28, .17);background: transparent !important;box-shadow: none !important;border: 0 !important;}
+
+/* 两列网格必须在这里一并塌成单列：本片排在 03-side.css 之后，
+   上面那条 268px 两列声明会把 03-side 里 ≤1020 的单列规则压掉。 */
+@media (max-width: 1020px) {
+    .zhxs-shell {grid-template-columns: minmax(0, 1fr);}
+}
+
+.zhxs-shell::before, .zhxs-shell::after {content: none !important;display: none !important;}
+
+/* ===== 顶栏 ===== */
+
+.zhxs-top {border-bottom: 1px solid var(--line);position: sticky;top: 0;z-index: 20;background: var(--fill-083);border-bottom: 1px solid rgba(112, 98, 76, .16);backdrop-filter: blur(6px);}
+
+/* ===== 页脚 ===== */
+
+.zhxs-foot {border-top: 1px solid var(--line);background: var(--fill-073);border-top: 1px solid rgba(112, 98, 76, .18);}
+
+/* ===== 主题覆盖 ===== */
+
+html[data-theme="dark"] body {background-color: var(--fill-006);background-image: radial-gradient(112% 48% at 50% -16%, rgba(140, 126, 100, .28), rgba(140, 126, 100, 0) 62%),
+        radial-gradient(46% 34% at 14% 10%, rgba(150, 134, 104, .10), rgba(150, 134, 104, 0) 72%),
+        linear-gradient(90deg, rgba(0, 0, 0, .40) 0, rgba(0, 0, 0, 0) 9%, rgba(0, 0, 0, 0) 91%, rgba(0, 0, 0, .40) 100%),
+        radial-gradient(128% 44% at 50% 106%, rgba(0, 0, 0, .46), rgba(0, 0, 0, 0) 64%),
+        linear-gradient(180deg, #282521, #1d1b17 44%, #121010 100%);}
+
+html[data-theme="dark"] .zhxs-top, html[data-theme="dark"] .zhxs-foot {background: var(--fill-012);border-color: rgba(255, 240, 210, .09);}
+
+/* ===== 响应式与媒体查询（保持原位置） ===== */
+
+@media (prefers-color-scheme: dark) {
+    html:not([data-theme="light"]):not([data-theme="dark"]) body {background-color: var(--fill-006);background-image: radial-gradient(112% 48% at 50% -16%, rgba(140, 126, 100, .28), rgba(140, 126, 100, 0) 62%),
+            radial-gradient(46% 34% at 14% 10%, rgba(150, 134, 104, .10), rgba(150, 134, 104, 0) 72%),
+            linear-gradient(90deg, rgba(0, 0, 0, .40) 0, rgba(0, 0, 0, 0) 9%, rgba(0, 0, 0, 0) 91%, rgba(0, 0, 0, .40) 100%),
+            radial-gradient(128% 44% at 50% 106%, rgba(0, 0, 0, .46), rgba(0, 0, 0, 0) 64%),
+            linear-gradient(180deg, #282521, #1d1b17 44%, #121010 100%);}
+    html:not([data-theme="light"]):not([data-theme="dark"]) .zhxs-top, html:not([data-theme="light"]):not([data-theme="dark"]) .zhxs-foot {background: var(--fill-012);border-color: rgba(255, 240, 210, .09);}
+}
+
+/* ===== 顶栏 ===== */
+
+.zhxs-dt-clock {font-family: "Times New Roman", "Noto Serif SC", "Source Han Serif SC", serif;line-height: 1;font-weight: 600;letter-spacing: .04em;color: var(--ink);font-variant-numeric: tabular-nums;font-size: 1.0625rem;}
+
+/* ===== 主内容 ===== */
+
+.zhxs-shell .zhxs-main {max-width: none;margin: 0;padding: 0 56px 0 64px;}
+
+/* ===== 左侧栏 ===== */
+
+.zhxsp-crossbar {position: relative;z-index: 1;height: 0;margin: 0;border: 0;display: none;background: linear-gradient(180deg, #8f6640, #6d4b2e 62%, #3a2614 92%, #241708);}
+
+/* ===== 书架 ===== */
+
+.zhxs-bank::before {content: "";position: absolute;left: 0;right: 0;top: 0;height: 20px;border: 1px solid #241708;background: linear-gradient(180deg, #8f6640, #6d4b2e 62%, #3a2614 92%, #241708);}
+
+.zhxs-bank::after {content: "ZX·01";position: absolute;left: 3px;top: 3px;z-index: 2;padding: 1px 6px;font-size: 9px;line-height: 1.5;letter-spacing: .1em;color: var(--fill-092);background: linear-gradient(180deg, #c9a76c, #9a7a45);border-color: #7d5f30;}
+
+/* ===== 主题覆盖 ===== */
+
+html[data-theme="dark"] .zhxsp-crossbar {background: linear-gradient(180deg, #5c3f26, #3b2817 42%, #1c120a 86%, #0d0805);}
+
+html[data-theme="dark"] .zhxsp-deck::before {background: linear-gradient(180deg, #5c3f26, #3b2817 58%, #1c120a);border-color: #1c120a;}
+
+html[data-theme="dark"] .zhxs-bank::before {background: linear-gradient(180deg, #5c3f26, #3b2817 42%, #1c120a 86%, #0d0805);}
+
+html[data-theme="dark"] .zhxs-bank::after {color: var(--fill-082);background: linear-gradient(180deg, #8c6d3c, #6d5329);border-color: #4d3a1c;}
+
+html[data-theme="dark"] .zhxsp-glass {background: var(--fill-010);box-shadow: inset 0 0 0 7px #191108, inset 0 2px 9px rgba(0, 0, 0, .55);padding: 10px 11px 9px;}/* ===== 响应式与媒体查询（保持原位置） ===== */
+
+@media (prefers-color-scheme: dark) {
+    html:not([data-theme="light"]):not([data-theme="dark"]) .zhxsp-crossbar {background: linear-gradient(180deg, #5c3f26, #3b2817 42%, #1c120a 86%, #0d0805);}
+    html:not([data-theme="light"]):not([data-theme="dark"]) .zhxsp-deck::before {background: linear-gradient(180deg, #5c3f26, #3b2817 58%, #1c120a);border-color: #1c120a;}
+    html:not([data-theme="light"]):not([data-theme="dark"]) .zhxs-bank {box-shadow: inset 11px 0 0 #3b2817,
+            inset -11px 0 0 #3b2817,
+            inset 0 -13px 0 #1c120a,
+            0 24px 38px -26px rgba(0, 0, 0, .6);}
+    html:not([data-theme="light"]):not([data-theme="dark"]) .zhxsp-glass {padding: 10px 11px 9px;}
+    
+    
+}
+
+/* ===== 左侧栏 ===== */
+
+.zhxsp-stand {position: relative;border: 1px solid #3a2614;background: linear-gradient(160deg, #8f6640, #6d4b2e 46%, #3a2614);box-shadow: 0 16px 24px -14px rgba(24, 18, 12, .45), 0 3px 0 rgba(0, 0, 0, .28), inset 0 1px 0 rgba(255, 240, 210, .24);padding: 7px;}
+
+.zhxsp-glass {position: relative;background: var(--fill-094);box-shadow: inset 0 0 0 7px #e9dfc8, inset 0 2px 9px rgba(60, 45, 28, .2), inset 0 -3px 8px -4px rgba(60, 45, 28, .14);padding: 8px 11px 8px;}
+
+.zhxsp-badge img {display: block;object-fit: contain;background: var(--fill-100);border: 1px solid #cbb894;box-shadow: 0 2px 7px -4px rgba(60, 45, 28, .4);mix-blend-mode: multiply;width: 58px;height: 58px;padding: 6px;}
+
+.zhxsp-sign {display: flex;flex-direction: column;align-items: center;margin-top: 4px;gap: 4px;}
+
+.zhxsp-rule {height: 1px;width: 44%;background: var(--fill-039);margin: 5px auto;}
+
+.zhxsp-intro {margin: 0 2px;font-size: 11px;letter-spacing: .1em;color: var(--fill-043);text-align: center;line-height: 1.7;}
+
+.zhxsp-quote {padding-left: 9px;border-left: 2px solid #9a7a45;margin: 4px 2px 0;}
+
+.zhxsp-qtext {display: block;font-family: var(--serif);font-size: 10px;letter-spacing: .04em;color: var(--fill-055);line-height: 1.6;}
+
+.zhxsp-cab .zhxs-side-cab {padding-top: 0;}/* ===== 书架 ===== */
+
+.zhxs-arch-head {padding: 0 0 22px;}
+
+.zhxs-arch-name {font-weight: 600;font-size: 44px;display: inline-block;margin: 0;padding: 14px 30px;border: 12px solid transparent;background: linear-gradient(180deg, #f6efdd, #eee3c9) padding-box,
+        linear-gradient(160deg, #8f6640, #6d4b2e 46%, #3a2614) border-box;box-shadow: inset 0 0 0 1px rgba(126, 104, 68, .34),
+        inset 0 2px 10px rgba(60, 45, 28, .14),
+        0 18px 26px -16px rgba(24, 18, 12, .5),
+        0 3px 0 rgba(0, 0, 0, .22);font-family: var(--serif);font-size: 2.1rem;line-height: 1.15;letter-spacing: .18em;text-indent: .18em;color: var(--fill-025);}
+
+/* ===== 左侧栏 ===== */
+
+.zhxsp-deck::before {content: "";position: absolute;inset: 0;background: linear-gradient(180deg, #8f6640, #6d4b2e 58%, #3a2614);border-color: #3a2614;box-shadow: inset 0 1px 0 rgba(255, 235, 200, .26),
+        0 4px 7px -5px rgba(15, 10, 6, .85);}/* ===== 主题覆盖 ===== */
+
+html[data-theme="dark"] .zhxs-arch-name {background: linear-gradient(180deg, #241c12, #1b1409) padding-box,
+        linear-gradient(160deg, #5c3f26, #3b2817 46%, #1c120a) border-box;box-shadow: inset 0 0 0 1px rgba(206, 182, 138, .22),
+        0 18px 26px -16px rgba(0, 0, 0, .6);color: var(--fill-076);}/* ===== 响应式与媒体查询（保持原位置） ===== */
+
+@media (prefers-color-scheme: dark) {
+    html:not([data-theme="light"]):not([data-theme="dark"]) .zhxs-arch-name {background: linear-gradient(180deg, #241c12, #1b1409) padding-box,
+            linear-gradient(160deg, #5c3f26, #3b2817 46%, #1c120a) border-box;color: var(--fill-076);}
+    
+}
+
+/* ===== 主题覆盖 ===== */
+
+html[data-theme="dark"] .zhxsp-face {padding: 78px 0 0;}
+
+/* ===== 响应式与媒体查询（保持原位置） ===== */
+
+@media (prefers-color-scheme: dark) {
+    html:not([data-theme="light"]):not([data-theme="dark"]) .zhxsp-face {padding: 78px 0 0;}
+}

@@ -1,0 +1,13 @@
+# 部署脚本与临时产物不入库
+_dep*.sh
+tools/
+*.tgz
+*.tar.gz
+/tmp/
+*.log
+
+# 编辑器
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
