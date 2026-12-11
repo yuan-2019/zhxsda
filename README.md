@@ -92,9 +92,19 @@
 - `?dir=1&page=` 越界由 Typecho 核心在渲染前判掉，返回 404；主题内部的页码夹取因此不会生效。
 - 分类行固定 4 列 × 3 行共 12 格，一级分类不足 12 个时后面的格子留空木板；超过 12 个只显示前 12 个。
 - 走廊页依赖年代轴（轴分类 + 形如 `1981年` 的轴标签）；没有轴时页面只给说明。
+- 图片站方向：列表封面用 `object-fit: cover` 填满方框，瘦长图与全景会被裁切，看全图要点进文章。
+- 作者在 Markdown 里写文件名带空格（`with space (1).jpg`）时 Markdown 本身解析失败，正文那行仍是原文；主题只会按扩展名把封面补出来，正文里的图出不来。要出图请写成 `%20` 或直接用 `<img>`。
+- 正文图的灯箱是主题自带的轻量实现（无缩放、无左右切换）；要完整看图库体验仍建议配独立相册插件。
 
 ## 版本记录
 
+- `beta0.5`：图片站方向。不碰版式骨架与书架/开书层的产品结构，只让图更好使。
+  - 列表封面 `object-fit: contain → cover`：方框不再给瘦长图留白，全景不再压成一条线。
+  - 正文配图：`decoding="async"`、非首图 `loading="lazy"`、本地图按 `getimagesize` 补 `width/height`，滚动不再整页跳；处理放在 `Toc::prepare()` 之后，目录锚点不受影响。
+  - 地址规范化：新增 `Media::normalizeUrl()`，非 ASCII 与空格转百分号编码（已是 `%XX` 的段跳过）；`<img src>`、封面字段、Markdown 三种来源共用。中文文件名现在能出封面，摘要里不再残留 `.jpg)`。
+  - `Media::firstImage()` 加一条宽松分支：地址带空格导致 Markdown 失效时，按扩展名再捞一次，只为让封面出得来。
+  - `Seo`：文章页/独立页输出 `og:image` 与 `twitter:image`（封面或正文首图补成绝对地址，`data:` 直接不给）。
+  - 正文图外包 `<a class="zhxs-img-link">` 指向原图，配套 CSS 与 `app.js` 里约 60 行的灯箱（点图全屏、ESC 或点击关闭、不引第三方库；监听挂 document，pjax 换页不重绑）。
 - `beta0.4`：二次审阅的两处收口，不动版式与数据口径。
   - `endpoint/title.php`：`pass('administrator')` 少传第二个参数。游客时核心做法是 `redirect` 到首页再 `exit`，异常接不住，注释里「游客只回公开标题」那条分支永远走不到，游客一问就被 302 弹回首页。改为 `pass('administrator', true)`：游客 200 拿公开标题、密码内容回空串，管理员照旧能回密码文章的标题。
   - `Metas::pages()`：顶栏页面导航原先只筛 `type=page` + `publish`，带密码的独立页面标题照样列出（页面直访却是 403）。补 `(password IS NULL OR password = '')`。

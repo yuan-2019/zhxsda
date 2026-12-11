@@ -513,5 +513,64 @@
     };
 
     place(openItem());
-})();
 
+    /* ===== 正文配图灯箱 =====
+       点图看原图。不引第三方库：一个全屏遮罩，点任意处或 ESC 关闭。
+       监听挂在 document 上，pjax 换页后不用重绑。 */
+    (function () {
+        var box = null;
+
+        var close = function () {
+            if (box && box.parentNode) {
+                box.parentNode.removeChild(box);
+            }
+
+            box = null;
+            document.documentElement.style.removeProperty('overflow');
+        };
+
+        var open = function (href) {
+            close();
+
+            box = document.createElement('div');
+            box.className = 'zhxs-lightbox';
+            box.setAttribute('role', 'dialog');
+            box.setAttribute('aria-modal', 'true');
+
+            var img = document.createElement('img');
+            img.src = href;
+            img.alt = '';
+            box.appendChild(img);
+
+            box.addEventListener('click', close);
+            document.body.appendChild(box);
+            document.documentElement.style.overflow = 'hidden';
+        };
+
+        document.addEventListener('click', function (e) {
+            if (!e.target || !e.target.closest) {
+                return;
+            }
+
+            var link = e.target.closest('.zhxs-content a.zhxs-img-link');
+
+            if (!link) {
+                return;
+            }
+
+            /* 中键、ctrl/⌘ 点击仍然走浏览器默认行为（新标签打开原图） */
+            if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) {
+                return;
+            }
+
+            e.preventDefault();
+            open(link.getAttribute('href'));
+        }, false);
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' || e.keyCode === 27) {
+                close();
+            }
+        }, false);
+    })();
+})();

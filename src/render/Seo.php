@@ -62,6 +62,19 @@ class Seo
             }
         }
 
+        /* 单页缩略图：分享出去没有图等于白转发。取封面（自定义字段或正文首图），
+           相对地址按站点根补全；data URI 不给，那种地址塞进 meta 只会污染整份 head */
+        if (!$isMissing && ($archive->is('post') || $archive->is('page'))) {
+            $ogImage = self::ogImage($archive, $base);
+
+            if ('' !== $ogImage) {
+                $lines[] = '<meta property="og:image" content="'
+                    . htmlspecialchars($ogImage, ENT_QUOTES, 'UTF-8') . '" />';
+                $lines[] = '<meta name="twitter:image" content="'
+                    . htmlspecialchars($ogImage, ENT_QUOTES, 'UTF-8') . '" />';
+            }
+        }
+
         if ($isSearch || $isMissing) {
             $lines[] = '<meta name="robots" content="noindex, follow" />';
         }
@@ -101,6 +114,27 @@ class Seo
         }
 
         echo $core . "\n" . implode("\n", $lines) . "\n";
+    }
+
+    /**
+     * 单页缩略图：封面（自定义字段 cover 或正文首图），补成绝对地址
+     *
+     * 相对地址一律按站点根拼，不用请求头里的 Host——那个可以伪造。
+     */
+    public static function ogImage($archive, string $base): string
+    {
+        $pair = Media::coverPair($archive);
+        $src  = trim((string) ($pair[0] ?? ''));
+
+        if ('' === $src || 0 === stripos($src, 'data:')) {
+            return '';
+        }
+
+        if (preg_match('#^https?://#i', $src)) {
+            return $src;
+        }
+
+        return rtrim($base, '/') . '/' . ltrim($src, '/');
     }
 
     /**

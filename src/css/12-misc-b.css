@@ -267,3 +267,14 @@ html.zhxs-panning a {cursor: grabbing;}
     .zhxs-floor {height: 18px;margin: 0 -8px;}
     .zhxs-plank.is-waist {height: 14px;margin: 0 -8px;}
 }
+
+
+/* ===== 正文配图灯箱 =====
+   点图看原图：不引第三方库，一个全屏遮罩 + ESC/点击关闭。
+   脚本在 app.js（挂在 document 上，pjax 换页后照旧生效）。 */
+
+.zhxs-lightbox {position: fixed;inset: 0;z-index: 90;display: flex;align-items: center;justify-content: center;padding: 4vh 4vw;background: rgba(18, 14, 10, .9);cursor: zoom-out;}
+
+.zhxs-lightbox img {max-width: 100%;max-height: 92vh;width: auto;height: auto;border: 0;box-shadow: 0 18px 48px -16px rgba(0, 0, 0, .8);background: transparent;}
+
+.zhxs-lightbox::after {content: "×";position: absolute;top: 18px;right: 26px;font-family: var(--serif);font-size: 2rem;line-height: 1;color: rgba(246, 243, 236, .78);pointer-events: none;}

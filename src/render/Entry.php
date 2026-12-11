@@ -44,7 +44,7 @@ final class Entry
             href="<?php echo htmlspecialchars($permalink); ?>"
             aria-label="<?php echo htmlspecialchars($title); ?>">
             <?php if ($cover !== ''): ?>
-                <img src="<?php echo htmlspecialchars($cover); ?>" alt="" loading="lazy" referrerpolicy="no-referrer"<?php echo \Zhxs\Render\Media::coverFallbackAttr($zhxsCoverPair); ?> onerror="<?php echo htmlspecialchars(\Zhxs\Render\Media::coverOnerrorList()); ?>">
+                <img src="<?php echo htmlspecialchars($cover); ?>" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"<?php echo \Zhxs\Render\Media::coverFallbackAttr($zhxsCoverPair); ?> onerror="<?php echo htmlspecialchars(\Zhxs\Render\Media::coverOnerrorList()); ?>">
                 <?php /* 排在 img 后面备一份序号占位：封面加载失败时由 onerror 揭开，视觉上等同于「本来就没有封面」 */ ?>
                 <span class="zhxs-entry-cover-index" style="display:none" aria-hidden="true"><?php echo str_pad((string) $zhxsIndex, 2, '0', STR_PAD_LEFT); ?></span>
             <?php else: ?>

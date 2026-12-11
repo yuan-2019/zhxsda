@@ -34,6 +34,9 @@ final class Single
 
         [$body, $toc] = Toc::prepare($body, (string) $w->title);
 
+        /* 正文配图：地址编码、补尺寸、外包原图链接（图片站要能点开看大图） */
+        $body = Media::contentImages($body);
+
         $pair = Media::coverPair($w);
 
         return [

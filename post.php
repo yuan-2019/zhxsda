@@ -95,7 +95,7 @@ $zhxspDropCap = $zhxsSingle['dropcap'];
 <aside class="zhxs-toc" aria-label="<?php _e('本篇目录'); ?>">
     <?php if ($zhxsCover !== ''): ?>
         <span class="zhxs-toc-cover">
-            <img src="<?php echo htmlspecialchars($zhxsCover); ?>" alt="" loading="lazy"<?php echo \Zhxs\Render\Media::coverFallbackAttr($zhxsCoverPair); ?> onerror="<?php echo htmlspecialchars(\Zhxs\Render\Media::coverOnerror()); ?>" />
+            <img src="<?php echo htmlspecialchars($zhxsCover); ?>" alt="" loading="lazy" decoding="async"<?php echo \Zhxs\Render\Media::coverFallbackAttr($zhxsCoverPair); ?> onerror="<?php echo htmlspecialchars(\Zhxs\Render\Media::coverOnerror()); ?>" />
         </span>
     <?php else: ?>
         <?php /* 没有封面图时用标题占位，不用空一块白 */ ?>

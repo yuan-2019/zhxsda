@@ -34,7 +34,7 @@
 
 .zhxs-entry-cover {display: flex;align-items: center;justify-content: center;width: 100%;aspect-ratio: 1 / 1;overflow: hidden;background: var(--paper-3);box-shadow: inset 0 0 0 1px var(--line-soft);}
 
-.zhxs-entry-cover img {display: block;width: 100%;height: 100%;object-fit: contain;}
+.zhxs-entry-cover img {display: block;width: 100%;height: 100%;object-fit: cover;}
 
 .zhxs-entry-cover.is-index {background-color: var(--paper-3);border: 1px solid var(--line);box-sizing: border-box;}
 
@@ -198,6 +198,11 @@
 .zhxs-content pre code {color: inherit;}
 
 .zhxs-content img {display: block;margin: 20px auto;max-width: min(100%, 760px);height: auto;border: 1px solid var(--line);}
+
+/* 正文配图外包了原图链接：整块居中，图本身不再带外边距 */
+.zhxs-content a.zhxs-img-link {display: block;margin: 20px auto;max-width: min(100%, 760px);}
+
+.zhxs-content a.zhxs-img-link img {margin: 0;max-width: 100%;}
 
 .zhxs-content table {width: 100%;border-collapse: collapse;margin: 20px 0;font-size: 0.875rem;}
 

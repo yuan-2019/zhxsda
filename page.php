@@ -45,7 +45,7 @@ $zhxsPermalink = (string) $this->permalink;
 <aside class="zhxs-toc" aria-label="<?php _e('本篇目录'); ?>">
     <?php if ($zhxsCover !== ''): ?>
         <a class="zhxs-toc-cover" href="<?php echo htmlspecialchars($zhxsPermalink); ?>" aria-hidden="true" tabindex="-1">
-            <img src="<?php echo htmlspecialchars($zhxsCover); ?>" alt="" loading="lazy"<?php echo \Zhxs\Render\Media::coverFallbackAttr($zhxsCoverPair); ?> onerror="<?php echo htmlspecialchars(\Zhxs\Render\Media::coverOnerror()); ?>" />
+            <img src="<?php echo htmlspecialchars($zhxsCover); ?>" alt="" loading="lazy" decoding="async"<?php echo \Zhxs\Render\Media::coverFallbackAttr($zhxsCoverPair); ?> onerror="<?php echo htmlspecialchars(\Zhxs\Render\Media::coverOnerror()); ?>" />
         </a>
     <?php endif; ?>
 

@@ -128,7 +128,7 @@ final class Media
      */
     public static function coverPair($content): array
     {
-        $field  = trim((string) $content->fields->cover);
+        $field  = self::normalizeUrl(trim((string) $content->fields->cover));
         $inline = self::firstImage((string) $content->text);
 
         /* 备用地址固定切到 Pages 图床：B2 整站不可用时，正文首图仍能出图。
@@ -284,17 +284,33 @@ final class Media
     {
         if (preg_match_all('/<img\s[^>]*src\s*=\s*["\']([^"\']+)["\']/iu', $text, $mm, PREG_SET_ORDER)) {
             foreach ($mm as $m) {
-                if (self::isImageUrl($m[1])) {
-                    return trim($m[1]);
+                $src = self::normalizeUrl($m[1]);
+
+                if ($src !== '' && self::isImageUrl($src)) {
+                    return $src;
                 }
             }
         }
 
         if (preg_match_all('/!\[[^\]]*\]\(\s*(?:<([^>]+)>|([^)\s]+))\s*(?:["\'][^"\']*["\'])?\)/u', $text, $mm, PREG_SET_ORDER)) {
             foreach ($mm as $m) {
-                $src = isset($m[1]) && $m[1] !== '' ? trim($m[1]) : trim((string) ($m[2] ?? ''));
+                $raw = isset($m[1]) && $m[1] !== '' ? trim($m[1]) : trim((string) ($m[2] ?? ''));
+                $src = self::normalizeUrl($raw);
 
-                if (self::isImageUrl($src)) {
+                if ($src !== '' && self::isImageUrl($src)) {
+                    return $src;
+                }
+            }
+        }
+
+        /* 上面那条严格模式只认不带空格的地址。作者手写「with space (1).jpg」时
+           Markdown 整段失效、正文根本不会生成 <img>，这里按扩展名再捞一次，
+           只为让封面出得来；正文里那行仍然是原文，属作者写法问题 */
+        if (preg_match_all('/!\[[^\]]*\]\(\s*((?:[^()\n]|\([^()\n]*\))*?\.(?:jpe?g|png|gif|webp|avif|svg|bmp))(?:\s+["\'][^"\'\n]*["\'])?\s*\)/iu', $text, $mm, PREG_SET_ORDER)) {
+            foreach ($mm as $m) {
+                $src = self::normalizeUrl($m[1]);
+
+                if ($src !== '' && self::isImageUrl($src)) {
                     return $src;
                 }
             }
@@ -320,8 +336,12 @@ final class Media
                     $key = strtolower(trim($r[1]));
                 }
 
-                if ($key !== '' && isset($defs[$key]) && self::isImageUrl($defs[$key])) {
-                    return $defs[$key];
+                if ($key !== '' && isset($defs[$key])) {
+                    $src = self::normalizeUrl($defs[$key]);
+
+                    if ($src !== '' && self::isImageUrl($src)) {
+                        return $src;
+                    }
                 }
             }
         }
@@ -329,5 +349,184 @@ final class Media
         /* 没有 ![…][id] 引用时不能随便拿第一条定义顶替：
            文末定义可能指向 PDF、压缩包，当成封面会直接破图 */
         return '';
+    }
+
+    /**
+     * 地址规范化：中文、空格这类字符浏览器能忍，写进 src 与属性不安全，统一转百分号编码
+     *
+     * 已经是 %XX 的段不动，避免二次编码；带引号或尖括号的整条作废（那是把地址写坏了）。
+     *
+     * @param string $url
+     * @return string 不可用时返回空串
+     */
+    public static function normalizeUrl(string $url): string
+    {
+        $url = trim($url);
+
+        if ($url === '') {
+            return '';
+        }
+
+        if (preg_match('/[<>"\']/', $url)) {
+            return '';
+        }
+
+        if (stripos($url, 'data:') === 0) {
+            return $url;
+        }
+
+        $prefix = '';
+        $rest   = $url;
+
+        if (preg_match('#^(?:https?:)?//#i', $url, $mm)) {
+            $prefix = $mm[0];
+            $rest   = (string) substr($url, strlen($prefix));
+        } elseif ($url[0] === '/') {
+            $prefix = '/';
+            $rest   = (string) substr($url, 1);
+        }
+
+        $cut  = strcspn($rest, '?#');
+        $path = substr($rest, 0, $cut);
+        $tail = substr($rest, $cut);
+
+        $segs = explode('/', $path);
+
+        foreach ($segs as $i => $seg) {
+            if ($seg === '' || strpos($seg, '%') !== false) {
+                continue;
+            }
+
+            if (preg_match('/[^\x21-\x7e]/u', $seg)) {
+                $segs[$i] = rawurlencode($seg);
+            }
+        }
+
+        return $prefix . implode('/', $segs) . str_replace(' ', '%20', $tail);
+    }
+
+    /**
+     * 正文配图后处理：地址编码、补 width/height 与 decoding、懒加载、外包一层原图链接
+     *
+     * 只在文章页/独立页输出正文时调用一次；正文里本来就有 <a> 包着的图不再包第二层。
+     *
+     * @param string $html
+     * @return string
+     */
+    public static function contentImages(string $html): string
+    {
+        if ($html === '' || stripos($html, '<img') === false) {
+            return $html;
+        }
+
+        $first = true;
+
+        return (string) preg_replace_callback(
+            '~(<a\b[^>]*>[ \t\r\n]*)?<img\b[^>]*>~i',
+            static function (array $m) use (&$first) {
+                $wrapped = isset($m[1]) && $m[1] !== '';
+                $tag     = $m[0];
+
+                if (!preg_match('/\bsrc\s*=\s*(["\'])(.*?)\1/is', $tag, $sm)) {
+                    return $m[0];
+                }
+
+                $src = self::normalizeUrl($sm[2]);
+
+                if ($src === '') {
+                    return $m[0];
+                }
+
+                $tag = (string) preg_replace(
+                    '/\bsrc\s*=\s*(["\']).*?\1/is',
+                    'src="' . htmlspecialchars($src, ENT_QUOTES, 'UTF-8') . '"',
+                    $tag,
+                    1
+                );
+
+                $add = [];
+
+                if (false === stripos($tag, 'decoding=')) {
+                    $add[] = 'decoding="async"';
+                }
+
+                if ($first) {
+                    $first = false;
+                } elseif (false === stripos($tag, 'loading=')) {
+                    $add[] = 'loading="lazy"';
+                }
+
+                $size = self::sizeOf($src);
+
+                if ($size && false === stripos($tag, 'width=')) {
+                    $add[] = 'width="' . $size[0] . '"';
+                    $add[] = 'height="' . $size[1] . '"';
+                }
+
+                if ($add) {
+                    $tag = self::addAttrs($tag, implode(' ', $add));
+                }
+
+                if ($wrapped) {
+                    return $m[1] . $tag;
+                }
+
+                return '<a class="zhxs-img-link" href="'
+                    . htmlspecialchars($src, ENT_QUOTES, 'UTF-8') . '">' . $tag . '</a>';
+            },
+            $html
+        );
+    }
+
+    /**
+     * 往已有标签里补属性：插在收尾的 > 或 /> 之前
+     */
+    private static function addAttrs(string $tag, string $attrs): string
+    {
+        $close = strrpos($tag, '>');
+
+        if ($close === false) {
+            return $tag;
+        }
+
+        $selfClose = $close > 0 && substr($tag, $close - 1, 1) === '/';
+        $body      = rtrim(substr($tag, 0, $selfClose ? $close - 1 : $close));
+
+        return $body . ' ' . $attrs . ($selfClose ? ' />' : '>');
+    }
+
+    /**
+     * 本地图片的像素尺寸：只认站点根目录里的真实文件，外部地址一律不问
+     *
+     * @param string $src
+     * @return array{0:int,1:int}|array{}
+     */
+    private static function sizeOf(string $src): array
+    {
+        static $memo = [];
+
+        if (!defined('__TYPECHO_ROOT_DIR__')) {
+            return [];
+        }
+
+        $path = parse_url($src, PHP_URL_PATH);
+
+        if (!is_string($path) || $path === '' || $path[0] !== '/') {
+            return [];
+        }
+
+        $root = realpath(__TYPECHO_ROOT_DIR__);
+        $file = realpath(__TYPECHO_ROOT_DIR__ . rawurldecode($path));
+
+        if ($root === false || $file === false || strpos($file, $root . DIRECTORY_SEPARATOR) !== 0) {
+            return [];
+        }
+
+        if (!isset($memo[$file])) {
+            $info = @getimagesize($file);
+            $memo[$file] = $info ? [(int) $info[0], (int) $info[1]] : [];
+        }
+
+        return $memo[$file];
     }
 }
