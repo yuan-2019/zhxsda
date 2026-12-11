@@ -22,6 +22,7 @@ final class Metas
      * 顶栏的独立页面导航：Typecho 里 type=page 的内容
      *
      * 按后台「独立页面 → 排序」里的 order 升序，取标题和页面地址。
+     * 带密码的页面不列（Typecho 允许给独立页面设密码，标题同样是受保护内容）。
      *
      * @return array [['title' => string, 'url' => string], ...]
      */
@@ -41,6 +42,7 @@ final class Metas
                 ->from('table.contents')
                 ->where('type = ?', 'page')
                 ->where('status = ?', 'publish')
+                ->where('(password IS NULL OR password = ?)', '')
                 ->order('order', \Typecho\Db::SORT_ASC)
                 ->order('cid', \Typecho\Db::SORT_ASC));
         } catch (\Exception $e) {

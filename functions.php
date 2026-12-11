@@ -8,7 +8,7 @@
  * @package zhxsda
  */
 
-define('ZHXS_VERSION', 'beta0.3');
+define('ZHXS_VERSION', 'beta0.4');
 define('ZHXS_ROOT', __DIR__);
 
 /* Zhxs\Kernel\Config → src/kernel/Config.php */
