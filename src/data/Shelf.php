@@ -230,7 +230,7 @@ final class Shelf
             $by[$cid] = [
                 't' => (string) $p['title'],
                 'u' => Url::postUrl((int) $cid, (string) $p['slug']),
-                'd' => date('Y-m-d', (int) $p['created']),
+                'd' => (new \Typecho\Date((int) $p['created']))->format('Y-m-d'),
                 'c' => $mid > 0 ? ($catName[$mid] ?? '') : '',
                 'p' => $mid,
                 'w' => (int) $stat['chars'],
@@ -303,7 +303,8 @@ final class Shelf
             $mid  = (int) $row['mid'];
             $item = [
                 'name'  => (string) $row['name'],
-                'count' => (int) $row['count'],
+                /* 与左栏、分类页同一口径：含子类、双挂去重（metas.count 只有直属文章） */
+                'count' => Metas::catTotal((int) $row['mid']),
                 'url'   => Url::catUrl((string) $row['slug']),
                 'order' => (int) $row['order'],
                 'slug'  => (string) $row['slug'],
@@ -326,7 +327,7 @@ final class Shelf
             $subs = [];
 
             foreach (($sub[$mid] ?? []) as $one) {
-                if (strpos($one['slug'], 'pandian') !== false) {
+                if (Archive::isPandian((string) $one['slug'])) {
                     continue;
                 }
 

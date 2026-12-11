@@ -340,7 +340,7 @@ final class Settings
     /* ---------- 一（续）、书架置顶 ---------- */
     $form->addItem(self::note(
         '<h4 style="margin:14px 0 2px;font-size:13px;font-weight:600;color:#2c2c2c">置顶六册</h4>'
-        . '<p style="margin:0;font-size:12px;color:#8a8378">最右一列，上排 1–3、下排 4–6；留空即不出现在该格，六格全空时回落到 pin 字段。</p>'
+        . '<p style="margin:0;font-size:12px;color:#8a8378">最右一列，上排 1–3、下排 4–6；六格就是这六册，留空则该格不显示书。</p>'
     ));
 
     $form->addItem(self::note(

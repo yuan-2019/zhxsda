@@ -47,20 +47,23 @@ final class Count
         if (is_string($raw)) {
             $data = json_decode($raw, true);
 
+            /* 只认缓存里的字数：分钟数由当前「阅读速度」现算，
+               站长改了速度不会留下旧分钟数 */
             if (
-                is_array($data) && isset($data['chars'], $data['minutes'], $data['expire'])
+                is_array($data) && isset($data['chars'], $data['expire'])
                 && (int) $data['expire'] > time()
             ) {
-                return array('chars' => (int) $data['chars'], 'minutes' => (int) $data['minutes']);
+                $chars = (int) $data['chars'];
+
+                return array('chars' => $chars, 'minutes' => Text::minutes($chars));
             }
         }
 
         $stats = self::plain($text);
 
         File::write($file, json_encode(array(
-            'expire'  => time() + 180 * 86400,
-            'chars'   => $stats['chars'],
-            'minutes' => $stats['minutes'],
+            'expire' => time() + 180 * 86400,
+            'chars'  => $stats['chars'],
         ), JSON_UNESCAPED_UNICODE));
 
         self::gc($dir);

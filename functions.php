@@ -8,7 +8,7 @@
  * @package zhxsda
  */
 
-define('ZHXS_VERSION', 'beta0.1');
+define('ZHXS_VERSION', 'beta0.2');
 define('ZHXS_ROOT', __DIR__);
 
 /* Zhxs\Kernel\Config → src/kernel/Config.php */
@@ -18,13 +18,20 @@ require_once ZHXS_ROOT . '/bootstrap/autoload.php';
 require_once ZHXS_ROOT . '/admin/settings.php';
 
 
-/* 端点按需装载：没带参数就一个字节都不执行 */
-if (isset($_GET['zhxs_title'])) {
-    require ZHXS_ROOT . '/endpoint/title.php';
-}
+/* 端点按需装载：只在前台、只对 GET/HEAD 生效。
+   后台页面（含 /admin/ 的写操作表单）也加载主题的 functions.php，
+   不加这层判断，后台表单提交时只要 URL 上带同名参数就会走进端点、直接 exit。
+   没带参数就一个字节都不执行。 */
+if (!defined('__TYPECHO_ADMIN__')
+    && isset($_SERVER['REQUEST_METHOD'])
+    && in_array(strtoupper((string) $_SERVER['REQUEST_METHOD']), array('GET', 'HEAD'), true)) {
+    if (isset($_GET['zhxs_title'])) {
+        require ZHXS_ROOT . '/endpoint/title.php';
+    }
 
-if (isset($_GET['zhxs_book'])) {
-    require ZHXS_ROOT . '/endpoint/book.php';
+    if (isset($_GET['zhxs_book'])) {
+        require ZHXS_ROOT . '/endpoint/book.php';
+    }
 }
 
 /**

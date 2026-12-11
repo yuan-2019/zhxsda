@@ -45,7 +45,8 @@ final class Posts
             $q = $db->select(...$fields)->from('table.contents')
                 ->where('cid IN (' . implode(',', $cids) . ')')
                 ->where('type = ?', 'post')
-                ->where('status = ?', 'publish');
+                ->where('status = ?', 'publish')
+                ->where('password IS NULL OR password = ?', '');
             $rows = $db->fetchAll($q);
         } catch (\Throwable $e) {
             return [];

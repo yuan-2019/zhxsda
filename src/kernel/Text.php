@@ -113,11 +113,24 @@ final class Text
         $text  = preg_replace('#\s+#u', ' ', strip_tags($html));
         $han   = (int) preg_match_all('#[\x{4e00}-\x{9fa5}]#u', (string) $text, $m1);
         $latin = (int) preg_match_all('#[A-Za-z0-9]+#u', (string) $text, $m2);
-
         $chars   = $han + $latin * 2;
-        $minutes = max(1, (int) ceil($chars / self::readSpeed()));
+        $minutes = self::minutes($chars);
 
         return array('chars' => $chars, 'minutes' => $minutes);
+    }
+
+    /**
+     * 字数 → 阅读时间（分钟）
+     *
+     * 单独抽出来：字数可以缓存，分钟数不能——阅读速度是设置项，
+     * 改了速度之后缓存里的旧分钟数就成了错数。
+     *
+     * @param int $chars
+     * @return int
+     */
+    public static function minutes(int $chars): int
+    {
+        return max(1, (int) ceil($chars / self::readSpeed()));
     }
 
     /**
@@ -147,9 +160,14 @@ final class Text
 
             if (preg_match('/^[#>*\-\s]*摘要[:：]\s*(.+)$/u', $line, $mb)) {
                 $manualBrief = trim($mb[1]);
+                break;
             }
 
-            break;
+            /* 标题行不算正文，继续往下找；碰到真正的正文行才收手——
+               以前这里无条件 break，文章只要开头有个 # 标题，「摘要：」就永远读不到 */
+            if (!preg_match('/^#{1,6}\s/u', $line)) {
+                break;
+            }
         }
 
         $t = preg_replace('/<!--.*?-->/s', '', $t);

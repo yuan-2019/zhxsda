@@ -296,6 +296,7 @@ final class Metas
                     ->join('table.contents', 'table.contents.cid = table.relationships.cid')
                     ->where('table.contents.type = ?', 'post')
                     ->where('table.contents.status = ?', 'publish')
+                    ->where('table.contents.password IS NULL OR table.contents.password = ?', '')
             );
         } catch (\Throwable $zhxsEx) {
             /* 查库出问题只让数字变 0，不让整页 500 */

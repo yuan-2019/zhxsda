@@ -15,8 +15,7 @@ if (!defined('__TYPECHO_ROOT_DIR__')) exit;
 class Config
 {
     /**
-     * 旧键 → 新键。当前为空，留作 B6 改设置键名时的迁移入口：
-     * 读新键为空则回退旧键，写只写新键，旧键保留一版。
+     * 新键 → 旧键：新键读不到时回退旧键，写只写新键，旧键保留一版。
      *
      * @var array<string,string>
      */
@@ -25,24 +24,43 @@ class Config
     /**
      * 读取一个设置项
      *
+     * 先读 $name；为空时按 LEGACY 回退旧键。两边都为空才用默认值。
+     *
      * @param string $name    设置键
      * @param mixed  $default 未保存或存空串时的回落值
      * @return mixed
      */
     public static function get($name, $default = null)
     {
-        $key   = isset(self::LEGACY[$name]) ? self::LEGACY[$name] : $name;
-        $value = self::all()->{$key};
+        $value = self::read($name);
 
-        if ($value === null) {
-            return $default;
+        if (self::isBlank($value) && isset(self::LEGACY[$name])) {
+            $value = self::read(self::LEGACY[$name]);
         }
 
-        if (is_string($value) && trim($value) === '') {
-            return $default;
-        }
+        return self::isBlank($value) ? $default : $value;
+    }
 
-        return $value;
+    /**
+     * 从 Options 里取一个键的原始值
+     *
+     * @param string $key
+     * @return mixed
+     */
+    private static function read($key)
+    {
+        return self::all()->{$key};
+    }
+
+    /**
+     * 未保存、空串都算「没设」
+     *
+     * @param mixed $value
+     * @return bool
+     */
+    private static function isBlank($value)
+    {
+        return $value === null || (is_string($value) && trim($value) === '');
     }
 
     /**
@@ -77,9 +95,7 @@ class Config
      * 用于区分「键存在但值为 null」和「键从未保存过」——这两种在
      * Config::get() 里都读成默认值，只有原始 JSON 能分开。
      *
-     * 注意：历史代码用 basename(__DIR__) 拼这个键，在 data 目录里算出来
-     * 就是 'data' 而不是主题名，于是这层区分从来没生效过。这里原样保留，
-     * 行为不变；要不要修正在 B6 后台重写时统一决定。
+     * $group 必须是主题目录名（Options 里的键是 theme:<目录名>）。
      *
      * @param string $group
      * @return string

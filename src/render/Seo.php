@@ -194,7 +194,9 @@ class Seo
 
         $out = [];
 
-        foreach (['dir', 'page', 'mid'] as $key) {
+        /* dir/page/mid 是 Typecho 自己的参数；tag/cat/p 是书索引的两条路
+           （首页 ?tag=&cat=&p=）。少了后者，标签清单页的 canonical 会退回首页。 */
+        foreach (['dir', 'page', 'mid', 'tag', 'cat', 'p'] as $key) {
             if (isset($params[$key]) && '' !== (string) $params[$key]) {
                 $out[$key] = (string) $params[$key];
             }

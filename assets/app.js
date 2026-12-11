@@ -175,68 +175,9 @@
             .catch(function () {});
     })();
 
-    /* 分类块里「＋N」：点开把其余子分类以浮层盖在下面几块之上，块高和栅格都不变。
-       这段会被 PJAX 反复调用（换了 main 就要重绑），按钮打 data 标记防重复绑定 */
-    var openedGate = null;
-
-    var closeGate = function () {
-        if (!openedGate) {
-            return;
-        }
-
-        openedGate.classList.remove('is-expanded');
-        var btn = openedGate.querySelector('[data-zhxs-more]');
-
-        if (btn) {
-            btn.setAttribute('aria-expanded', 'false');
-        }
-
-        openedGate = null;
-    };
-
-    var bindGates = function () {
-        closeGate();
-
-        Array.prototype.forEach.call(document.querySelectorAll('[data-zhxs-more]'), function (btn) {
-            if (btn.dataset.zhxsGateBound) {
-                return;
-            }
-
-            var gate = btn.closest('.zhxs-gate');
-
-            if (!gate) {
-                return;
-            }
-
-            btn.dataset.zhxsGateBound = '1';
-
-            btn.addEventListener('click', function (e) {
-                e.preventDefault();
-
-                var wasOpen = gate.classList.contains('is-expanded');
-                closeGate();
-
-                if (!wasOpen) {
-                    gate.classList.add('is-expanded');
-                    btn.setAttribute('aria-expanded', 'true');
-                    openedGate = gate;
-                }
-            });
-        });
-    };
-
-    /* 点浮层外面、或按 Esc 就收起来：只绑一次，作用于当前展开的那块 */
-    document.addEventListener('click', function (e) {
-        if (openedGate && !openedGate.contains(e.target)) {
-            closeGate();
-        }
-    });
-
-    document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape') {
-            closeGate();
-        }
-    });
+    /* 分类块里「＋N」那套浮层（.zhxs-gate / [data-zhxs-more]）2026-12-11 起彻底删除：
+       模板已经不产出这两个钩子，留着只会让 PJAX 每次换页白扫一遍 DOM、
+       还多挂两个 document 级监听。样式规则暂留，等下次 CSS 瘦身一起清。 */
 
     /* 侧栏播放器：曲目来自侧栏里那段 JSON，播放/暂停/上一首/下一首 */
     (function () {
@@ -339,7 +280,6 @@
     /* 页面内会随 main 一起被替换的那部分绑定，统一在这里重跑；
        PJAX 换页后调用 window.__zhxsBind() 即可，不重载整个脚本、不动侧栏播放器 */
     var bindDynamic = function () {
-        bindGates();
         bindCopy();
     };
 

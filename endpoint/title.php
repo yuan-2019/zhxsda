@@ -11,13 +11,29 @@ if (isset($_GET['zhxs_title'])) {
     $zhxsTc = (int) $_GET['zhxs_title'];
     $zhxsTt = '';
 
+    /* 只有后台里登着管理员时才回密码文章的标题：这个口子对游客是公开的，
+       不然任何 cid 都能被问出受保护文章的真实标题 */
+    $zhxsAdmin = false;
+
+    try {
+        $zhxsAdmin = \Widget\User::alloc()->pass('administrator');
+    } catch (\Throwable $zhxsE) {
+        $zhxsAdmin = false;
+    }
+
     if ($zhxsTc > 0) {
         try {
-            $zhxsTd = \Typecho\Db::get();
-            $zhxsTr = $zhxsTd->fetchRow($zhxsTd->select('title')->from('table.contents')
+            $zhxsTd  = \Typecho\Db::get();
+            $zhxsSel = $zhxsTd->select('title')->from('table.contents')
                 ->where('cid = ?', $zhxsTc)
                 ->where('status = ?', 'publish')
-                ->limit(1));
+                ->limit(1);
+
+            if (!$zhxsAdmin) {
+                $zhxsSel->where('password IS NULL OR password = ?', '');
+            }
+
+            $zhxsTr = $zhxsTd->fetchRow($zhxsSel);
 
             if ($zhxsTr) {
                 $zhxsTt = (string) $zhxsTr['title'];

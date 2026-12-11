@@ -42,23 +42,55 @@ final class AxisShelves
             $db     = \Typecho\Db::get();
             $prefix = $db->getPrefix();
 
-            $rows = $db->fetchAll($db->query(
-                'SELECT c.cid,'
-                . ' (SELECT t.name FROM ' . $prefix . 'relationships r2'
-                . '  JOIN ' . $prefix . 'metas t ON t.mid = r2.mid'
-                . '  WHERE r2.cid = c.cid AND t.type = \'tag\''
-                . '  AND t.name REGEXP \'' . Axis::tagSql() . '\' LIMIT 1) AS axis_tag'
-                . ' FROM ' . $prefix . 'contents c'
+            /* 先取轴分类里的文章，再取这些文章的标签，匹配放在 PHP 里做：
+               MySQL 的 REGEXP 在 SQLite 下直接当函数名解析失败，而且把可配置的
+               正则原样拼进 SQL 字符串，模式里带个单引号就把语句截断了 */
+            $cids = array();
+
+            foreach ($db->fetchAll($db->query(
+                'SELECT c.cid FROM ' . $prefix . 'contents c'
                 . ' JOIN ' . $prefix . 'relationships r ON r.cid = c.cid AND r.mid = ' . $catMid
                 . ' WHERE c.type = \'post\' AND c.status = \'publish\''
+                . ' AND (c.password IS NULL OR c.password = \'\')'
                 . ' ORDER BY c.cid'
+            )) as $row) {
+                $cids[] = (int) $row['cid'];
+            }
+
+            if (!$cids) {
+                return array();
+            }
+
+            $tagRows = $db->fetchAll($db->query(
+                'SELECT r.cid, t.name FROM ' . $prefix . 'relationships r'
+                . ' JOIN ' . $prefix . 'metas t ON t.mid = r.mid'
+                . ' WHERE t.type = \'tag\' AND r.cid IN (' . implode(',', $cids) . ')'
+                . ' ORDER BY r.cid, t.mid'
             ));
 
-            foreach ($rows as $row) {
-                $value = Axis::value($row['axis_tag']);
+            $regex = self::phpRegex(Axis::tagSql());
+            $first = array();
+
+            foreach ($tagRows as $row) {
+                $cid  = (int) $row['cid'];
+                $name = (string) $row['name'];
+
+                if (isset($first[$cid]) || $name === '') {
+                    continue;
+                }
+
+                $hit = $regex === '' ? true : @preg_match($regex, $name);
+
+                if ($hit) {
+                    $first[$cid] = $name;
+                }
+            }
+
+            foreach ($cids as $cid) {
+                $value = Axis::value($first[$cid] ?? '');
 
                 if ($value !== '' && !isset($out[$value])) {
-                    $out[$value] = (int) $row['cid'];
+                    $out[$value] = $cid;
                 }
             }
         } catch (\Throwable $err) {
@@ -70,5 +102,27 @@ final class AxisShelves
         });
 
         return $out;
+    }
+
+    /**
+     * 把 MySQL 的 REGEXP 模式改成 PHP 的 preg 模式
+     *
+     * 两边的语法基本重合（^ $ [] {} | + * ? ），差别只在定界符和转义；
+     * 编译不过就返回空串，调用方按「全命中」处理，不让整页报错。
+     *
+     * @param string $sql
+     * @return string
+     */
+    private static function phpRegex(string $sql): string
+    {
+        $sql = trim($sql);
+
+        if ($sql === '') {
+            return '';
+        }
+
+        $re = '#' . str_replace('#', '\#', $sql) . '#u';
+
+        return @preg_match($re, '') === false ? '' : $re;
     }
 }

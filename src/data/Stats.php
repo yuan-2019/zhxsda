@@ -54,10 +54,9 @@ final class Stats
                 ->where('name = ?', 'views'));
 
             if ($row) {
-                $db->query($db->update('table.fields')
-                    ->rows(['int_value' => (int) $row['int_value'] + 1])
-                    ->where('cid = ?', $cid)
-                    ->where('name = ?', 'views'));
+                /* 自增交给数据库一步做完：并发两条请求各自 read-modify-write 会丢计数 */
+                $db->query('UPDATE ' . $db->getPrefix() . 'fields SET int_value = int_value + 1'
+                    . ' WHERE cid = ' . (int) $cid . ' AND name = \'views\'');
             } else {
                 $db->query($db->insert('table.fields')->rows([
                     'cid'         => $cid,
@@ -90,7 +89,7 @@ final class Stats
             return array_values($items);
         }
 
-        $raw     = Config::themeRaw('data');
+        $raw     = Config::themeRaw(basename(ZHXS_ROOT));
         $decoded = $raw !== '' ? json_decode($raw, true) : null;
 
         // 旧版（<beta0.2）主题设置存的是 PHP 序列化串，这里只作迁移兜底。
@@ -131,7 +130,8 @@ final class Stats
 
             /* 表前缀来自站点配置，不写死 typecho_，换前缀的站也能用 */
             $row = $db->fetchRow($db->query('SELECT COUNT(*) AS n, MIN(created) AS f FROM ' . $prefix
-                . "contents WHERE type = 'post' AND status = 'publish'"));
+                . "contents WHERE type = 'post' AND status = 'publish'"
+                . " AND (password IS NULL OR password = '')"));
 
             $stats['posts'] = (int) ($row['n'] ?? 0);
             $first          = (int) ($row['f'] ?? 0);

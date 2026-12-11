@@ -70,8 +70,13 @@ final class Shelf
         array('midUp', 'midDown'),
         array('rightUp', 'rightDown'),
     );
+
+    /* 翻书数据的地址也挂在书柜上：pjax 换回首页时 shelf.js 靠它现取一次，
+       版本号与 index.php 里 <script> 用的一致（数据哈希），数据一变地址就变 */
+    $bookVer = substr(md5(serialize($d['books'])), 0, 10);
+    $bookSrc = rtrim((string) \Zhxs\Kernel\Config::siteUrl(), '/') . '/?zhxs_book=1&v=' . $bookVer;
     ?>
-    <div class="zhxs-bank" data-labels="<?php echo htmlspecialchars(json_encode($labels, JSON_UNESCAPED_UNICODE), ENT_QUOTES, 'UTF-8'); ?>">
+    <div class="zhxs-bank" data-labels="<?php echo htmlspecialchars(json_encode($labels, JSON_UNESCAPED_UNICODE), ENT_QUOTES, 'UTF-8'); ?>" data-book-src="<?php echo htmlspecialchars($bookSrc, ENT_QUOTES, 'UTF-8'); ?>">
     <div class="zhxs-books" data-books>
         <?php foreach ($pages as $si => $page): ?>
             <div class="zhxs-page" data-screen="<?php echo $si; ?>">

@@ -162,6 +162,7 @@ final class BookIndex
             'SELECT c.cid FROM ' . $prefix . 'contents c'
             . ' JOIN ' . $prefix . 'relationships r ON r.cid = c.cid'
             . ' WHERE r.mid = ' . $tagMid . ' AND c.type = \'post\' AND c.status = \'publish\''
+            . ' AND (c.password IS NULL OR c.password = \'\')'
         )) as $row) {
             $cids[(int) $row['cid']] = true;
         }
@@ -178,9 +179,7 @@ final class BookIndex
             $cats[(int) $row['mid']] = (int) $row['parent'];
         }
 
-        $topOf = array_keys($tops);
-
-        $assigned = [];
+        $relByCid = [];
 
         foreach ($db->fetchAll($db->query(
             'SELECT cid, mid FROM ' . $prefix . 'relationships WHERE cid IN (' . implode(',', array_keys($cids)) . ')'
@@ -188,35 +187,66 @@ final class BookIndex
             $cid = (int) $rel['cid'];
             $mid = (int) $rel['mid'];
 
-            if (!isset($cats[$mid]) || isset($assigned[$cid])) {
+            if (!isset($cats[$mid])) {
                 continue;
             }
 
-            /* 往上走到一级分类 */
-            $guard = 0;
-
-            while (isset($cats[$mid]) && $cats[$mid] > 0 && $guard++ < 16) {
-                $mid = $cats[$mid];
-            }
-
-            $assigned[$cid] = $mid;
+            $relByCid[$cid][] = $mid;
         }
 
-        /* 按目录顺序，一篇只记进第一个命中的一级分类 */
-        $taken = [];
+        $assigned = [];
 
-        foreach ($topOf as $mid) {
-            foreach ($assigned as $cid => $hit) {
-                if ($hit !== $mid || isset($taken[$cid])) {
-                    continue;
+        foreach ($relByCid as $cid => $mids) {
+            sort($mids, SORT_NUMERIC);
+
+            /* 与书脊同口径：先按最小 mid 定归属（Shelf::books 也这么做），
+               落点是容器分类（不参与导航）时，再看其它分类能不能归到一个会显示的一级分类 */
+            $top = self::walkTop($mids[0], $cats);
+
+            if (!isset($tops[$top])) {
+                $top = 0;
+
+                foreach ($mids as $one) {
+                    $try = self::walkTop($one, $cats);
+
+                    if (isset($tops[$try])) {
+                        $top = $try;
+                        break;
+                    }
                 }
+            }
 
-                $taken[$cid]        = true;
+            if ($top > 0) {
+                $assigned[$cid] = $top;
+            }
+        }
+
+        /* 一篇只记一次，落到哪个一级分类记哪个 */
+        foreach ($assigned as $mid) {
+            if (isset($out[$mid])) {
                 $out[$mid]['count'] = $out[$mid]['count'] + 1;
             }
         }
 
         return array_values($out);
+    }
+
+    /**
+     * 分类往上走到一级分类
+     *
+     * @param int   $mid
+     * @param array<int,int> $cats mid => parent
+     * @return int
+     */
+    private static function walkTop(int $mid, array $cats): int
+    {
+        $guard = 0;
+
+        while (isset($cats[$mid]) && $cats[$mid] > 0 && $guard++ < 16) {
+            $mid = $cats[$mid];
+        }
+
+        return $mid;
     }
 
     /**
@@ -246,6 +276,7 @@ final class BookIndex
 
         $where = ' FROM ' . $prefix . 'contents c'
             . ' WHERE c.type = \'post\' AND c.status = \'publish\''
+            . ' AND (c.password IS NULL OR c.password = \'\')'
             . ' AND c.cid IN (SELECT cid FROM ' . $prefix . 'relationships WHERE mid = ' . $tagMid . ')'
             . $catIn;
 
@@ -373,6 +404,9 @@ final class BookIndex
      */
     public static function listUrl(int $tagMid, int $catMid): string
     {
-        return '/?tag=' . $tagMid . '&cat=' . $catMid;
+        /* 站点根可能带子目录或 index.php，一律走设置里的 index，不写死 "/" */
+        $base = rtrim(Config::index(), '/');
+
+        return ($base === '' ? '' : $base) . '/?tag=' . $tagMid . '&cat=' . $catMid;
     }
 }

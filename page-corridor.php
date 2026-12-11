@@ -46,6 +46,7 @@ if (!$cbtNumeric) {
 
 $cbtTotal    = $cbtNumeric ? ($cbtTo - $cbtFrom + 1) : count($cbtValues);
 $cbtCount    = count($cbtCell);
+$cbtPanelN   = $cbtNumeric ? count($cbtPanels) : count($cbtPanelsWide);
 $cbtSpanText = $cbtNumeric ? ($cbtFrom . ' — ' . $cbtTo) : _t('共 %d 个值', count($cbtValues));
 $cbtUnitText = $cbtNumeric ? _t('一格一年') : _t('一格一值');
 
@@ -60,7 +61,7 @@ $this->need('header.php');
 <main class="zhxs-main zhxs-single">
 <div class="zhxs-single-body">
 
-<section class="cbt">
+<section class="cbt" data-panels="<?php echo max(1, (int) $cbtPanelN); ?>">
   <p class="zhxs-crumb"><a href="<?php $this->options->siteUrl(); ?>"><?php _e('首页'); ?></a><span>/</span><?php echo \Zhxs\Kernel\Text::escape($this->title); ?></p>
   <header class="cbt-hd">
     <div class="cbt-hd-main">

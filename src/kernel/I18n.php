@@ -60,6 +60,9 @@ final class I18n
      */
     public static function json(): string
     {
-        return json_encode(self::table(), JSON_UNESCAPED_UNICODE);
+        /* HEX_* 这几个旗标把 < > & ' " 全转成 \uXXXX：这段 JSON 直接落在
+           <script> 里，文案由后台/翻译文件来，不转义就有闭合标签的风险 */
+        return json_encode(self::table(), JSON_UNESCAPED_UNICODE
+            | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
     }
 }

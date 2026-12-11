@@ -12,7 +12,17 @@
   var root  = document.querySelector('.cbt');
   var track = document.getElementById('cbt-track');
   var dots  = document.getElementById('cbt-dots');
-  var n = 3, i = 1, dragging = false, startX = 0, dx = 0, swiped = false, lastSwipe = false;
+
+  /* 模板改了、脚本还在缓存里混用时不至于整页报错 */
+  if (!root || !track || !dots) { return; }
+
+  /* 段数由模板决定（data-panels）：年代轴三段，非数值轴按值的多少分，
+     写死 3 会让「共 N 屏」的翻页与位移都对不上 */
+  var n = parseInt(root.getAttribute('data-panels'), 10);
+  if (!(n > 0)) { n = 3; }
+
+  var step = 100 / n;
+  var i = Math.min(1, n - 1), dragging = false, startX = 0, dx = 0, swiped = false, lastSwipe = false;
 
   for (var k = 0; k < n; k++) {
     var d = document.createElement('span');
@@ -23,16 +33,18 @@
   }
 
   function paint() {
-    track.style.transform = 'translateX(' + (-i * 33.3333) + '%)';
+    track.style.transform = 'translateX(' + (-i * step) + '%)';
     for (var j = 0; j < dots.children.length; j++) {
       dots.children[j].className = 'cbt-dot' + (j === i ? ' cbt-on' : '');
     }
   }
   function go(k) { if (k < 0 || k > n - 1) return; i = k; paint(); }
 
-  document.getElementById('cbt-prev').addEventListener('click', function () { go(i - 1); });
-  document.getElementById('cbt-next').addEventListener('click', function () { go(i + 1); });
+  var btnPrev = document.getElementById('cbt-prev');
+  var btnNext = document.getElementById('cbt-next');
 
+  if (btnPrev) { btnPrev.addEventListener('click', function () { go(i - 1); }); }
+  if (btnNext) { btnNext.addEventListener('click', function () { go(i + 1); }); }
   track.addEventListener('pointerdown', function (e) {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     dragging = true; swiped = false; startX = e.clientX; dx = 0;
@@ -42,7 +54,7 @@
     if (!dragging) return;
     dx = e.clientX - startX;
     if (Math.abs(dx) > 8) { swiped = true; }
-    track.style.transform = 'translateX(calc(' + (-i * 33.3333) + '% + ' + dx + 'px))';
+    track.style.transform = 'translateX(calc(' + (-i * step) + '% + ' + dx + 'px))';
   });
   function end() {
     if (!dragging) return;

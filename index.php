@@ -9,11 +9,13 @@
  * @package zhxsda
  * @author 愿路长
  * @link https://blog.ouzo.dpdns.org
- * @version beta0.1
+ * @version beta0.2
  * @since beta0.1
  */
 
-$isDir  = (bool) $this->request->get('dir');
+/* 与 functions.php 里 themeInit 的判据一致：只认 '1'，
+   ?dir=0、?dir= 之类不算目录页，避免"参数一出现就换形态" */
+$isDir  = '1' === (string) $this->request->get('dir', '');
 $tagMid = (int) $this->request->get('tag');
 $catMid = (int) $this->request->get('cat');
 $isTag  = $tagMid > 0;

@@ -17,12 +17,20 @@
         return typeof t[key] === 'string' && t[key] !== '' ? t[key] : dft;
     }
 
+    /* 拖动结束后的 60ms 抑制窗口：整柜横滑与开书层共用，所以放在模块作用域 */
+    var suppress = false;
+
+    /* document 级拖动监听只留一份：pjax 每次换页都会重新 bind，
+       不摘掉旧的就会越叠越多（pointermove 尤其明显） */
+    var docMove = null;
+    var docEnd = null;
+
     function bind() {
         /* ———— 一、46 册整块横滑（一条容器，三屏整屏吸附） ———— */
         var wall  = document.querySelector('.zhxs-bank');
         var books = document.querySelector('.zhxs-books');
         var pages = books ? Array.prototype.slice.call(books.querySelectorAll('.zhxs-page')) : [];
-        var suppress = false, moved = false, down = false, startX = 0, startLeft = 0, dx = 0, userTouched = false;
+        var moved = false, down = false, startX = 0, startLeft = 0, dx = 0, userTouched = false;
 
         function stepW() {
             if (pages.length) { return pages[0].offsetWidth; }
@@ -64,7 +72,9 @@
                 startX = e.clientX; startLeft = books.scrollLeft; dx = 0;
             });
 
-            document.addEventListener('pointermove', function (e) {
+            if (docMove) { document.removeEventListener('pointermove', docMove); }
+
+            docMove = function (e) {
                 if (!down) { return; }
                 dx = e.clientX - startX;
                 if (!moved && Math.abs(dx) > 8) {
@@ -73,7 +83,9 @@
                     books.classList.add('is-dragging');
                 }
                 if (moved) { books.scrollLeft = startLeft - dx; }
-            });
+            };
+
+            document.addEventListener('pointermove', docMove);
 
             function endDrag(e) {
                 if (!down) { return; }
@@ -100,8 +112,15 @@
                 }
             }
 
-            document.addEventListener('pointerup', endDrag);
-            document.addEventListener('pointercancel', endDrag);
+            if (docEnd) {
+                document.removeEventListener('pointerup', docEnd);
+                document.removeEventListener('pointercancel', docEnd);
+            }
+
+            docEnd = endDrag;
+
+            document.addEventListener('pointerup', docEnd);
+            document.addEventListener('pointercancel', docEnd);
 
             /* 松手吸附到最近整屏 */
             var snapT = null;
@@ -197,19 +216,66 @@
             thumb.addEventListener('pointercancel', endBar);
         }
 
+        /* 二、抽出翻开（骨架与绑定见 bindBook；pjax 换回首页时由它自己补数据） */
+        bindBook();
+    }
 
+    /**
+     * 首页书柜的数据块
+     *
+     * endpoint/book.php 输出 window.__zhxsBook。整页加载时 defer 顺序保证它已就绪；
+     * pjax 换回首页时这段不重跑，数据缺席——那就按 .zhxs-bank 上的 data-book-src
+     * 现取一次，取到后只重跑开书层（整柜横滑那层不必重建）。
+     */
+    var fetching = false;
+
+    function loadBookData(retry) {
+        var wall = document.querySelector('.zhxs-bank');
+        var src  = wall ? wall.getAttribute('data-book-src') : '';
+
+        if (!src || fetching || !window.fetch) { return; }
+
+        fetching = true;
+
+        window.fetch(src, { credentials: 'same-origin' }).then(function (r) {
+            return r.text();
+        }).then(function (txt) {
+            var hit = txt.match(/\{[\s\S]*\}/);
+
+            if (!hit) { return; }
+
+            var data = JSON.parse(hit[0]);
+
+            if (!data || !data.b || !Object.keys(data.b).length) { return; }
+
+            window.__zhxsBook = data;
+            retry();
+        })['catch'](function () {
+            /* 取不到就当没有：书脊仍按 <a href> 整页跳转，不影响阅读 */
+        }).then(function () {
+            fetching = false;
+        });
+    }
+
+    function bindBook() {
         /* ———— 二、抽出翻开：一册一篇，只认 cid 与分类 ———— */
-        /* 数据由 endpoint/book.php 输出成 window.__zhxsBook（2026-12-10 起外置，
-           原来内联在首页 HTML 里，约 36 KB）。defer 脚本按文档顺序执行，
-           本文件排在数据脚本之后，所以这里读到的对象一定是就绪的。 */
+        var wall = document.querySelector('.zhxs-bank');
+
+        /* 文章页、目录页没有书架：这一层整个跳过，别往下摸 wall */
+        if (!wall) { return; }
+
         var SHELF = {}, POOL = [];
+
         try {
             var rawBook = window.__zhxsBook || {};
             SHELF = rawBook.b || {};
             POOL  = rawBook.o || [];
         } catch (err) { SHELF = {}; POOL = []; }
 
-        if (!Object.keys(SHELF).length) { return; }
+        if (!Object.keys(SHELF).length) {
+            loadBookData(bindBook);
+            return;
+        }
 
         var book = null, spread = null, listEl = null, lastCell = null;
         var openCid = 0, pool = [], poolIdx = 0, indexMode = false, chapterMode = false, navIdx = -1;
@@ -487,15 +553,22 @@
             else if (e.key === 'ArrowRight') { e.preventDefault(); shiftEntry(1); }
         }
 
-        /* 点书脊：先翻书，href 只作无脚本时的退路 */
-        wall.addEventListener('click', function (e) {
+        /* 点书脊：先翻书，href 只作无脚本时的退路。
+           取数回来后 bindBook 会再跑一遍，旧监听先摘掉，免得到时候一次点击开两回书 */
+        if (wall.__zhxsBookClick) {
+            wall.removeEventListener('click', wall.__zhxsBookClick);
+        }
+
+        wall.__zhxsBookClick = function (e) {
             if (suppress) { return; }
             var a = e.target.closest ? e.target.closest('a[data-cid]') : null;
             if (!a) { return; }
             if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || (e.button && e.button !== 0)) { return; }
             e.preventDefault();
             openBook(parseInt(a.getAttribute('data-cid'), 10), a);
-        });
+        };
+
+        wall.addEventListener('click', wall.__zhxsBookClick);
     }
 
     bind();
