@@ -8,7 +8,7 @@
  *
  * @package zhxsda
  * @author 愿路长
- * @link https://blog.ouzo.dpdns.org
+ * @link https://ypa.ouzo.dpdns.org
  * @version beta0.5
  * @since beta0.1
  */
