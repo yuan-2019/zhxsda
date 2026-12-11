@@ -103,7 +103,7 @@
   --fill-100: #fffdf6;/* L99  background ×1 */
   --fill-101: #fff;/* L100  color ×2 */;}
 /* ==========================================================================
-   zhxsda · 朝花夕拾档案版 · beta0.2
+   zhxsda · 朝花夕拾档案版 · beta0.3
 
    结构约定：
    1. 每个选择器只出现一次（同名选择器已在重建时合并为最终态）。
@@ -997,6 +997,11 @@ html[data-theme="dark"] .zhxs-arch-y.is-empty {color: var(--fill-051);}/* ===== 
 .zhxs-book-ft button[disabled] {opacity: .35;cursor: default;border-color: rgba(27, 26, 24, .12);color: var(--fill-062);}
 
 .zhxs-book-leaf {position: absolute;top: 0;right: 0;bottom: 0;width: 50%;transform-origin: left center;transform-style: preserve-3d;transform: rotateY(0deg);transition: transform .82s cubic-bezier(.42, .04, .2, 1);z-index: 3;}
+
+/* 封面活页翻到左半：桌面下停在 -180deg，背面（朝花夕拾那页）正好叠在左页，
+   右页露出目录；移动端只有一页宽，另有 media 里的 -172deg + 淡出，
+   这一条必须先于 media 生效，否则宽屏上封面永远不翻（beta0.2 的 bug）。 */
+.zhxs-book-spread.is-flipped .zhxs-book-leaf {transform: rotateY(-180deg);}
 
 
 

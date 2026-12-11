@@ -61,6 +61,11 @@ html[data-theme="dark"] .zhxs-arch-y.is-empty {color: var(--fill-051);}/* ===== 
 
 .zhxs-book-leaf {position: absolute;top: 0;right: 0;bottom: 0;width: 50%;transform-origin: left center;transform-style: preserve-3d;transform: rotateY(0deg);transition: transform .82s cubic-bezier(.42, .04, .2, 1);z-index: 3;}
 
+/* 封面活页翻到左半：桌面下停在 -180deg，背面（朝花夕拾那页）正好叠在左页，
+   右页露出目录；移动端只有一页宽，另有 media 里的 -172deg + 淡出，
+   这一条必须先于 media 生效，否则宽屏上封面永远不翻（beta0.2 的 bug）。 */
+.zhxs-book-spread.is-flipped .zhxs-book-leaf {transform: rotateY(-180deg);}
+
 
 
 .zhxs-book-front, .zhxs-book-back {position: absolute;inset: 0;backface-visibility: hidden;overflow: hidden;}

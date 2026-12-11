@@ -17,6 +17,7 @@
 namespace Zhxs\Data;
 
 use Zhxs\Kernel\Config;
+use Zhxs\Kernel\Url;
 
 if (!defined('__TYPECHO_ROOT_DIR__')) {
     exit;
@@ -250,9 +251,11 @@ final class BookIndex
     }
 
     /**
-     * 分类 ∩ tag 的清单
+     * 分类 ∩ tag 的清单；tagMid 为 0 时表示不限标签（目录页用它列全站）
      *
-     * @param int $tagMid
+     * 与书架、统计同一口径：密码文章不进列表，也不算进总数。
+     *
+     * @param int $tagMid 0 表示不限
      * @param int $catMid 一级分类；0 表示不限分类
      * @param int $page
      * @param int $size
@@ -262,10 +265,6 @@ final class BookIndex
     {
         $out = ['rows' => [], 'total' => 0, 'page' => 1, 'pages' => 0];
 
-        if ($tagMid < 1) {
-            return $out;
-        }
-
         $db     = \Typecho\Db::get();
         $prefix = $db->getPrefix();
 
@@ -273,11 +272,14 @@ final class BookIndex
         $catIn = $mids
             ? ' AND c.cid IN (SELECT cid FROM ' . $prefix . 'relationships WHERE mid IN (' . implode(',', $mids) . '))'
             : '';
+        $tagIn = $tagMid > 0
+            ? ' AND c.cid IN (SELECT cid FROM ' . $prefix . 'relationships WHERE mid = ' . $tagMid . ')'
+            : '';
 
         $where = ' FROM ' . $prefix . 'contents c'
             . ' WHERE c.type = \'post\' AND c.status = \'publish\''
             . ' AND (c.password IS NULL OR c.password = \'\')'
-            . ' AND c.cid IN (SELECT cid FROM ' . $prefix . 'relationships WHERE mid = ' . $tagMid . ')'
+            . $tagIn
             . $catIn;
 
         $total = (int) $db->fetchRow($db->query('SELECT COUNT(*) AS n' . $where))['n'];
@@ -329,6 +331,31 @@ final class BookIndex
         $out['pages'] = $pages;
 
         return $out;
+    }
+
+    /**
+     * 把 listing() 的一行包成 Entry::item 认的形状
+     *
+     * @param array $row
+     * @return \stdClass
+     */
+    public static function entry(array $row): \stdClass
+    {
+        $one              = new \stdClass();
+        $one->cid         = (int) $row['cid'];
+        $one->slug        = (string) $row['slug'];
+        $one->title       = (string) $row['title'];
+        $one->text        = (string) $row['text'];
+        $one->created     = (int) $row['created'];
+        $one->modified    = (int) $row['modified'];
+        $one->commentsNum = (int) $row['commentsNum'];
+        $one->permalink   = Url::postUrl((int) $row['cid'], (string) $row['slug']);
+        $one->fields      = (object) array(
+            'cover' => (string) ($row['cover'] ?? ''),
+            'views' => (int) ($row['views'] ?? 0),
+        );
+
+        return $one;
     }
 
     /**

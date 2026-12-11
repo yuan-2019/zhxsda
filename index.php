@@ -9,7 +9,7 @@
  * @package zhxsda
  * @author 愿路长
  * @link https://blog.ouzo.dpdns.org
- * @version beta0.2
+ * @version beta0.3
  * @since beta0.1
  */
 
@@ -64,22 +64,7 @@ $this->need('header.php');
     <?php if ($hit['rows']): ?>
         <ul class="zhxs-entries">
             <?php foreach ($hit['rows'] as $row): ?>
-                <?php
-                $one              = new \stdClass();
-                $one->cid         = (int) $row['cid'];
-                $one->slug        = (string) $row['slug'];
-                $one->title       = (string) $row['title'];
-                $one->text        = (string) $row['text'];
-                $one->created     = (int) $row['created'];
-                $one->modified    = (int) $row['modified'];
-                $one->commentsNum = (int) $row['commentsNum'];
-                $one->permalink   = \Zhxs\Kernel\Url::postUrl((int) $row['cid'], (string) $row['slug']);
-                $one->fields      = (object) array(
-                    'cover' => (string) ($row['cover'] ?? ''),
-                    'views' => (int) ($row['views'] ?? 0),
-                );
-                \Zhxs\Render\Entry::item($one);
-                ?>
+                <?php \Zhxs\Render\Entry::item(\Zhxs\Data\BookIndex::entry($row)); ?>
             <?php endforeach; ?>
         </ul>
 
@@ -127,9 +112,15 @@ $this->need('header.php');
     <?php endif; ?>
 <?php elseif ($isDir): ?>
     <?php
-    $total = (int) $this->getTotal();
-    $pages = (int) $this->getTotalPage();
-    $page  = (int) $this->getCurrentPage();
+    /* 目录页走主题自己的取数，不借 Typecho 核心列表：
+       核心会把密码保护的文章照样列出来，与书架、统计的「可见篇数」对不上。
+       themeInit 已把本页的 pageSize 定成 60，这里跟着它走。 */
+    $pageNo = max(1, (int) $this->request->get('page', 1));
+    $perNo  = (int) $this->parameter->pageSize;
+    $hit    = \Zhxs\Data\BookIndex::listing(0, 0, $pageNo, $perNo > 0 ? $perNo : 60);
+    $total  = (int) $hit['total'];
+    $pages  = (int) $hit['pages'];
+    $page   = (int) $hit['page'];
     ?>
     <section class="zhxs-list-head">
         <p class="zhxs-crumb">
@@ -147,11 +138,11 @@ $this->need('header.php');
         </p>
     </section>
 
-    <?php if ($this->have()): ?>
+    <?php if ($hit['rows']): ?>
         <ul class="zhxs-entries">
-            <?php while ($this->next()): ?>
-                <?php \Zhxs\Render\Entry::item($this); ?>
-            <?php endwhile; ?>
+            <?php foreach ($hit['rows'] as $row): ?>
+                <?php \Zhxs\Render\Entry::item(\Zhxs\Data\BookIndex::entry($row)); ?>
+            <?php endforeach; ?>
         </ul>
     <?php else: ?>
         <p class="zhxs-empty"><?php _e('目录里还没有条目'); ?></p>

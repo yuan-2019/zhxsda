@@ -50,6 +50,10 @@ $cbtPanelN   = $cbtNumeric ? count($cbtPanels) : count($cbtPanelsWide);
 $cbtSpanText = $cbtNumeric ? ($cbtFrom . ' — ' . $cbtTo) : _t('共 %d 个值', count($cbtValues));
 $cbtUnitText = $cbtNumeric ? _t('一格一年') : _t('一格一值');
 
+/* 没有年代轴（或轴上的文章还没归类）时这页没有东西可画：
+   与其输出「0 格 · 0 本」的空壳，不如直说这页在等什么。 */
+$cbtEmpty    = !$cbtValues;
+
 /* 本页专属样式表：登记给 header.php，由它在 <head> 里输出 */
 \Zhxs\View\Chrome::useCss('src/page/corridor.css');
 
@@ -67,11 +71,14 @@ $this->need('header.php');
     <div class="cbt-hd-main">
       <h1 class="cbt-title"><?php echo \Zhxs\Kernel\Text::escape($this->title); ?></h1>
       <div class="cbt-seal"><?php _e('忆'); ?></div>
-      <div class="cbt-hd-meta"><b><?php echo $cbtTotal; ?></b> <?php _e('格'); ?> · <b><?php echo $cbtCount; ?></b> <?php _e('本'); ?><br><?php echo $cbtSpanText; ?> · <?php echo $cbtUnitText; ?></div>
+      <div class="cbt-hd-meta"><?php if ($cbtEmpty): ?><?php _e('尚未配置年代轴'); ?><?php else: ?><b><?php echo $cbtTotal; ?></b> <?php _e('格'); ?> · <b><?php echo $cbtCount; ?></b> <?php _e('本'); ?><br><?php echo $cbtSpanText; ?> · <?php echo $cbtUnitText; ?><?php endif; ?></div>
     </div>
     <div class="cbt-rule"></div>
   </header>
 
+<?php if ($cbtEmpty): ?>
+  <p class="zhxs-empty"><?php _e('这个站还没有设置年代轴：后台「怀旧书架」里选一个轴分类、填好轴上的值，这篇页面才会有书架可看。'); ?></p>
+<?php else: ?>
   <div class="cbt-stage">
     <div class="cbt-track" id="cbt-track">
 <?php if ($cbtNumeric): ?>
@@ -126,6 +133,7 @@ $this->need('header.php');
   <footer class="cbt-ft">
     <a href="<?php echo \Typecho\Common::url($cbtAxisSlug !== '' ? 'category/' . urlencode($cbtAxisSlug) : '', $this->options->index); ?>"><?php _e('怀旧年代篇'); ?></a>
   </footer>
+<?php endif; ?>
   <?php /* 本模板不输出后台正文：页面内容完全由书架渲染，正文留作记录/备注 */ ?>
 </section>
 
