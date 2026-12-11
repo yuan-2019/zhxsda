@@ -8,6 +8,8 @@
 
 主题不建表、不改表结构、不依赖插件；页面内容全部来自 `typecho_contents / metas / relationships / options` 与主题设置，模板里不写死文章、分类或 cid。
 
+- **演示**：<https://blog.ouzo.dpdns.org>（书架、开书层、走廊页都在线上跑着）
+- **下载**：仓库 `beta0.1` 标签的源码包，或 `git clone` 后把 `zhxsda` 目录放进 `usr/themes/`
 - **兼容**：Typecho 1.2.1 – 1.3.0
 - **PHP**：7.4 – 8.3
 - **目录名**：必须是 `zhxsda`（主题标识与设置项 `theme:zhxsda` 同名，改名会读不到设置）
